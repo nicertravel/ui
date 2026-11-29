@@ -75,6 +75,8 @@ export { default as SideNav } from "./components/SideNav";
 export { default as Grip } from "./components/Grip";
 export * from "./utils/arrangement";
 export { useFlip } from "./utils/flip";
+export { type LiftedRow, liftRow } from "./utils/lift-row";
+export { snapshot } from "./utils/snapshot";
 export { useDragOrder } from "./utils/use-drag-order";
 
 export * from "./components/PriceInput";

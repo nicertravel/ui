@@ -147,7 +147,9 @@ const Styles = styled.div`
       align-items: center;
       justify-content: center;
       position: absolute;
-      z-index: 1;
+      /* Over anything that scrolls under it: a map's controls (2), a
+         gallery's arrows. Whatever is beneath, the X stays on top. */
+      z-index: 10;
       top: 20px;
       right: 20px;
       cursor: pointer;

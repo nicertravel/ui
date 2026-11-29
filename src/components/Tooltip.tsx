@@ -15,12 +15,15 @@ const MAX_WIDTH = 300;
 const OFFSET = 8;
 /** Room kept between the bubble and the viewport edges. */
 const EDGE = 16;
+/** The least room between the arrow and the bubble's corners. */
+const ARROW_INSET = 12;
 
 /**
  * A hover label. The bubble renders on `document.body` at fixed viewport
  * coordinates, so a scrolling rail or a card with `overflow: hidden` can't
  * clip it. It opens below the anchor, left edges aligned; it moves above
- * when there is no room below and slides left to stay on screen. Content
+ * when there is no room below and slides left to stay on screen. Its arrow
+ * points at the anchor's middle, wherever the bubble slid to. Content
  * that needs its own styles must carry them (a styled element as `label`),
  * since the bubble no longer sits inside the host's markup.
  */
@@ -32,7 +35,13 @@ export default function Tag({
   ...rest
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
-  const [position, setPosition] = useState<{ left: number; top: number }>();
+  const [position, setPosition] = useState<{
+    /** The arrow's distance from the bubble's left edge. */
+    arrow: number;
+    left: number;
+    side: "above" | "below";
+    top: number;
+  }>();
   const tooltipRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -53,12 +62,19 @@ export default function Tag({
     left = Math.max(EDGE, Math.min(left, viewportWidth - EDGE - width));
 
     let top = anchor.bottom + OFFSET;
+    let side: "above" | "below" = "below";
     const above = anchor.top - OFFSET - height;
     if (top + height > viewportHeight - EDGE && above >= EDGE) {
       top = above;
+      side = "above";
     }
 
-    setPosition({ left, top });
+    const arrow = Math.min(
+      Math.max(anchor.left + anchor.width / 2 - left, ARROW_INSET),
+      width - ARROW_INSET
+    );
+
+    setPosition({ arrow, left, side, top });
   };
 
   // Measured before paint, so the bubble never flashes at the corner.
@@ -101,14 +117,18 @@ export default function Tag({
         ? createPortal(
             <div
               className="ui-tooltip-bubble t-xxs"
+              data-side={position?.side}
               ref={tooltipRef}
               role="tooltip"
-              style={{
-                left: position?.left ?? 0,
-                maxWidth: `min(${MAX_WIDTH}px, calc(100vw - ${EDGE * 2}px))`,
-                top: position?.top ?? 0,
-                visibility: position ? "visible" : "hidden",
-              }}
+              style={
+                {
+                  "--arrow-x": `${position?.arrow ?? ARROW_INSET}px`,
+                  left: position?.left ?? 0,
+                  maxWidth: `min(${MAX_WIDTH}px, calc(100vw - ${EDGE * 2}px))`,
+                  top: position?.top ?? 0,
+                  visibility: position ? "visible" : "hidden",
+                } as React.CSSProperties
+              }
             >
               {label}
             </div>,

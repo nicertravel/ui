@@ -1,14 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PointerEvent, RefObject } from "react";
 
-/** How long a dropped row takes to settle in its slot. */
-const SETTLE_MS = 200;
-
-/** The app's easing, `--easeOutExpo`. */
-const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-
-const still = (): boolean =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { liftRow } from "./lift-row";
+import type { LiftedRow } from "./lift-row";
 
 /** The order with one row at another place. */
 export const placed = <Id extends string>(
@@ -23,16 +17,20 @@ export const placed = <Id extends string>(
 
 /**
  * A list's rows dragged into a new order where they stand, as the Columns
- * menu's: the row in hand follows the pointer, the others make room (the
- * list slides them with `useFlip`), and dropped, it settles into its slot
- * and `onMove` takes the new order once. Each row carries `data-row`; the
- * one in hand drops its `data-flip`, so the slides leave it alone. The
- * list's first row starts at the list's top.
+ * menu's: a copy of the row in hand follows the pointer (`liftRow`) while
+ * the row itself shows as the empty place it will drop into (`heldId`, for
+ * the host to draw), the others make room (the list slides them with
+ * `useFlip`), and dropped, the copy settles into the place and `onMove`
+ * takes the new order once. Each row carries `data-row`; the one in hand
+ * drops its `data-flip`, so the slides leave it alone. The list's first row
+ * starts at the list's top. `pad` gives the copy room around a row drawn
+ * tight to its content (`liftRow`).
  */
 export function useDragOrder<Id extends string>(
   listRef: RefObject<HTMLElement | null>,
   settled: readonly Id[],
-  onMove: (order: Id[]) => void
+  onMove: (order: Id[]) => void,
+  { pad }: { pad?: number } = {}
 ) {
   // The order while a row is in hand: the list's, until the drop.
   const [draft, setDraft] = useState<Id[] | null>(null);
@@ -40,37 +38,35 @@ export function useDragOrder<Id extends string>(
   const orderRef = useRef(order);
   orderRef.current = order;
   // The row in hand: which, where on it the pointer took it, where the
-  // pointer is now, how far the row is drawn from its slot, and how far
-  // apart the rows' slots are.
+  // pointer is now, and how far apart the rows' slots are.
   const grab = useRef<{
     id: Id;
     offset: number;
-    shift: number;
     slot: number;
     y: number;
   } | null>(null);
   // Its window listeners, so leaving mid-drag lets go of them.
   const release = useRef<(() => void) | null>(null);
+  // The copy of the row in hand that follows the pointer.
+  const lifted = useRef<LiftedRow | null>(null);
 
   const rowOf = (id: Id) =>
     listRef.current?.querySelector<HTMLElement>(`[data-row="${id}"]`);
 
-  /** The held row, drawn under the pointer from wherever its slot is now. */
+  /** The row in hand's copy, drawn under the pointer. */
   const follow = () => {
     const hand = grab.current;
-    const row = hand ? rowOf(hand.id) : null;
-    if (!(hand && row)) {
-      return;
+    if (hand) {
+      lifted.current?.follow(hand.y - hand.offset);
     }
-    const slot = row.getBoundingClientRect().top - hand.shift;
-    hand.shift = hand.y - hand.offset - slot;
-    row.style.transform = `translateY(${hand.shift}px)`;
   };
-  // A move re-renders the list: the row's slot changed under the pointer.
-  useLayoutEffect(() => {
-    follow();
-  }, [draft]);
-  useEffect(() => () => release.current?.(), []);
+  useEffect(
+    () => () => {
+      release.current?.();
+      lifted.current?.land(null);
+    },
+    []
+  );
 
   // The pointer is followed on the window, not on the row: React moves the
   // row's own node when it goes down the list, and a node taken out of the
@@ -94,7 +90,6 @@ export function useDragOrder<Id extends string>(
     grab.current = {
       id,
       offset: event.clientY - row.getBoundingClientRect().top,
-      shift: 0,
       slot:
         first === undefined || second === undefined
           ? row.offsetHeight
@@ -102,6 +97,11 @@ export function useDragOrder<Id extends string>(
       y: event.clientY,
     };
     const before = [...settled];
+    lifted.current = liftRow(
+      row,
+      () => listRef.current?.getBoundingClientRect() ?? null,
+      { pad }
+    );
     setDraft(before);
 
     const move = (next: globalThis.PointerEvent) => {
@@ -131,18 +131,13 @@ export function useDragOrder<Id extends string>(
       if (next.some((each, at) => each !== before[at])) {
         onMove([...next]);
       }
-      const held = hand ? rowOf(hand.id) : null;
-      if (!held) {
-        return;
-      }
-      const from = held.style.transform;
-      held.style.transform = "";
-      if (from && !still()) {
-        held.animate([{ transform: from }, { transform: "none" }], {
-          duration: SETTLE_MS,
-          easing: EASE_OUT,
-        });
-      }
+      // Once the list shows its new order, the copy settles into the
+      // row's place and goes.
+      const copy = lifted.current;
+      lifted.current = null;
+      requestAnimationFrame(() =>
+        copy?.land(hand ? (rowOf(hand.id) ?? null) : null)
+      );
     };
     release.current = () => {
       window.removeEventListener("pointermove", move);

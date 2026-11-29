@@ -27,15 +27,18 @@ export default function Actions({
   triggerRef,
 }: ActionsProps) {
   const listRef = useRef<HTMLUListElement>(null);
+  // Whether it is open as the click lands: the listener outlives renders.
+  const openRef = useRef(visible);
+  openRef.current = visible;
 
-  // Close on outside click
+  // The trigger opens and closes it; a click anywhere else closes it.
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (listRef.current?.contains(e.target as Node)) {
         return;
       }
       if (triggerRef?.current?.contains(e.target as Node)) {
-        setVisible(true);
+        setVisible(!openRef.current);
       } else {
         setVisible(false);
       }

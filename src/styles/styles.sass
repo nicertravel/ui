@@ -323,19 +323,67 @@ img.ui-image-reveal
 
 /* ICONS THE FONT LACKS */
 // Drawn as a mask in the text's colour at the font's size, so <Icon> and
-// IconButton take them by name like the font's own, at the same 1px line.
-// A gear: Settings, wherever a page or a panel is set up (the sliders,
-// `settings`, arrange a list's columns or pages).
-.ui-icon.icon-gear::before
+// IconButton take them by name like the font's own, at the same 1px line:
+// the ones the font has no glyph for, and the ones whose glyph read as a
+// blank page (note, document), which these replace.
+.ui-icon.icon-gear::before,
+.ui-icon.icon-cake::before,
+.ui-icon.icon-note::before,
+.ui-icon.icon-document::before,
+.ui-icon.icon-sliders::before,
+.ui-icon.icon-tag::before,
+.ui-icon.icon-building::before
   content: ""
   display: inline-block
   width: 1em
   height: 1em
   vertical-align: top
   background-color: currentColor
+
+// A birthday cake: a traveler's birthday among their important dates.
+// Scaled a tenth up to fill the em box as the font's glyphs do.
+.ui-icon.icon-cake::before
+  $cake: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linecap='round' stroke-linejoin='round'><g transform='translate(12 11.6) scale(1.1) translate(-12 -11.6)'><path d='M12 2.75c.9 1 1.35 1.8 1.35 2.45a1.35 1.35 0 0 1-2.7 0c0-.65.45-1.45 1.35-2.45Z'/><path d='M12 7.85v2.65'/><path d='M6.5 15v-3.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V15'/><path d='M4.5 20.5V16a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1v4.5'/><path d='M4.5 17.25c1.25 0 1.25 1 2.5 1s1.25-1 2.5-1 1.25 1 2.5 1 1.25-1 2.5-1 1.25 1 2.5 1 1.25-1 2.5-1'/><path d='M3 20.5h18'/></g></svg>"
+  -webkit-mask: url("#{$cake}") center / contain no-repeat
+  mask: url("#{$cake}") center / contain no-repeat
+
+// A note: a page with its lines and the pencil writing it.
+.ui-icon.icon-note::before
+  $note: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M16 12.5V3H4v18h6.5'/><path d='M7 7h6M7 10h6M7 13h3'/><path d='M12.5 21.5l.7-2.83 6.48-6.48 2.12 2.12-6.48 6.48z'/><path d='M18.27 13.6l2.12 2.12'/></svg>"
+  -webkit-mask: url("#{$note}") center / contain no-repeat
+  mask: url("#{$note}") center / contain no-repeat
+
+// A document: a page with its corner folded and lines of text.
+.ui-icon.icon-document::before
+  $document: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M14 3H5.5v18h13V7.5z'/><path d='M14 3v4.5h4.5'/><path d='M8.5 11.5h7M8.5 14.5h7M8.5 17.5h4'/></svg>"
+  -webkit-mask: url("#{$document}") center / contain no-repeat
+  mask: url("#{$document}") center / contain no-repeat
+
+// A gear: Settings, wherever a page or a panel is set up (the sliders,
+// `settings`, arrange a list's columns or pages).
+.ui-icon.icon-gear::before
   $gear: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1' stroke-linejoin='round'><path d='M10.05 4.45L10.32 1.94A10.2 10.2 0 0 1 13.68 1.94L13.95 4.45A7.8 7.8 0 0 1 15.96 5.28L17.92 3.7A10.2 10.2 0 0 1 20.3 6.08L18.72 8.04A7.8 7.8 0 0 1 19.55 10.05L22.06 10.32A10.2 10.2 0 0 1 22.06 13.68L19.55 13.95A7.8 7.8 0 0 1 18.72 15.96L20.3 17.92A10.2 10.2 0 0 1 17.92 20.3L15.96 18.72A7.8 7.8 0 0 1 13.95 19.55L13.68 22.06A10.2 10.2 0 0 1 10.32 22.06L10.05 19.55A7.8 7.8 0 0 1 8.04 18.72L6.08 20.3A10.2 10.2 0 0 1 3.7 17.92L5.28 15.96A7.8 7.8 0 0 1 4.45 13.95L1.94 13.68A10.2 10.2 0 0 1 1.94 10.32L4.45 10.05A7.8 7.8 0 0 1 5.28 8.04L3.7 6.08A10.2 10.2 0 0 1 6.08 3.7L8.04 5.28A7.8 7.8 0 0 1 10.05 4.45Z'/><circle cx='12' cy='12' r='3'/></svg>"
   -webkit-mask: url("#{$gear}") center / contain no-repeat
   mask: url("#{$gear}") center / contain no-repeat
+
+// Sliders: preferences, how someone likes things set (a traveler's flights,
+// stays and interests).
+.ui-icon.icon-sliders::before
+  $sliders: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M3 6h11M18 6h3M3 12h3M10 12h11M3 18h8M15 18h6'/><circle cx='16' cy='6' r='2'/><circle cx='8' cy='12' r='2'/><circle cx='13' cy='18' r='2'/></svg>"
+  -webkit-mask: url("#{$sliders}") center / contain no-repeat
+  mask: url("#{$sliders}") center / contain no-repeat
+
+// A tag: a membership or a label (a traveler's loyalty programs).
+.ui-icon.icon-tag::before
+  $tag: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8 8a1 1 0 0 1 0 1.4l-8.2 8.2a1 1 0 0 1-1.4 0l-8-8a1 1 0 0 1-.3-.7Z'/><circle cx='7.5' cy='7.5' r='1.5'/></svg>"
+  -webkit-mask: url("#{$tag}") center / contain no-repeat
+  mask: url("#{$tag}") center / contain no-repeat
+
+// A building: the agency, what it keeps for itself (Agency details).
+.ui-icon.icon-building::before
+  $building: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M4.5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17'/><path d='M14.5 9h4a1 1 0 0 1 1 1v11'/><path d='M2.5 21h19'/><path d='M8 7h3M8 10.5h3M8 14h3'/><path d='M8.5 21v-3h2v3'/></svg>"
+  -webkit-mask: url("#{$building}") center / contain no-repeat
+  mask: url("#{$building}") center / contain no-repeat
 /* End: ICONS THE FONT LACKS */
 
 /* ACTIONS */
@@ -957,15 +1005,49 @@ img.ui-image-reveal
   &.sectioned
     max-height: min(330px, 60vh)
 
-  // A list with its own search: the field stays on top while the rows
-  // scroll under it.
+  // A select's list, with its search or without: every row's line runs
+  // edge to edge, as the search's does, its text in line with the
+  // search's, and the last row closes on the list's own border.
+  &.searchable,
+  &.choices
+    padding: 0
+
+    > li
+      padding-left: 15px
+      padding-right: 15px
+
+    > li:last-child
+      border-bottom: none
+
+  // A select's list without a search has at most seven options (from eight
+  // it gets one): it shows them all instead of scrolling the last away.
+  &.choices
+    max-height: min(360px, 60vh)
+
+  // With its own search the field stays on top while the rows scroll
+  // under it.
   &.searchable
     max-height: min(400px, 60vh)
-    padding-top: 0
+
+  // Opened over its anchor (no room under it): the search sits last, next
+  // to the anchor, and stays there while the rows it narrows shorten the
+  // list upward.
+  &[data-side="over"]
+    display: flex
+    flex-direction: column
+
+    > li
+      flex-shrink: 0
+
+    > li.search
+      order: 1
+      top: auto
+      bottom: 0
+      border-bottom: none
+      border-top: 1px solid var(--borderSoft)
 
   li.search
     @extend .t-xs
-    margin: 0 -7px
     border-bottom: 1px solid var(--borderSoft)
     padding: 12px 15px
     background: var(--bgPrimary)
@@ -1226,7 +1308,7 @@ img.ui-image-reveal
       // The native field: 48px, radius 8, a hairline border.
       .contact
         input,
-        select
+        .ui-select
           height: 48px
           border-radius: 8px
           box-shadow: inset 0 0 0 1px var(--borderSoft)
@@ -1460,13 +1542,22 @@ img.ui-image-reveal
       &.off .nav-content
         opacity: .4
 
-      // In hand: lifted over the pages it passes.
+      // In hand: its copy follows the pointer (liftRow), and the row
+      // shows as the empty place it will drop into, as a board's slot.
+      // Both take 8px of the gap above and below (SideNav's NAV_ROW_PAD),
+      // the room the row's mark is drawn without, so the rows around
+      // stay where they are.
       &.held
-        z-index: 1
+        height: 48px
+        margin-block: -8px
         border-radius: 8px
-        background: var(--bgPrimary)
-        box-shadow: 0 4px 12px 0 rgba(0, 0, 0, .12)
+        background: var(--bgSoft)
+        outline: 1px dashed var(--borderHard)
+        outline-offset: -1px
         cursor: grabbing
+
+        > *
+          visibility: hidden
 
     // While a page is in hand, only it reads as held.
     &.sorting .nav-row:not(.held):hover p
@@ -1794,11 +1885,17 @@ img.ui-image-reveal
     z-index: 1
     top: 10px
 
-    &:nth-child(2)
+    &:first-of-type
       left: 10px
 
-    &:last-child
+    &:last-of-type
       right: 10px
+
+  // An empty field reads its label inside, past the minus button; with a
+  // number it moves to the border, as a text input's.
+  > label
+    max-width: calc(100% - 88px)
+    left: 44px
 
 // Price input
 .ui-price-input
@@ -1807,7 +1904,7 @@ img.ui-image-reveal
   input
     text-align: right
 
-    &:disabled + select
+    &:disabled + .ui-select
       padding-right: 8px
       background: transparent
       color: var(--textSoft)
@@ -1820,16 +1917,18 @@ img.ui-image-reveal
     left: 16px
     pointer-events: none
 
-  select
+  // The currency, a compact select inside the field's left edge.
+  .ui-select
     @extend .t-xs
+    width: auto
     height: 24px
     border-radius: 4px
     padding: 0 24px 0 8px
     background: url('../assets/dropdown-black.svg') right 8px top 8px no-repeat
+    box-shadow: none
     position: absolute
     top: 8px
     left: 8px
-    cursor: pointer
     transition: background-color 300ms
 
     &:hover
@@ -1837,7 +1936,7 @@ img.ui-image-reveal
 
 .dark
   .ui-price-input
-    select
+    .ui-select
       background-image: url('../assets/dropdown-white.svg')
 
 // Payment input
@@ -1906,6 +2005,13 @@ img.ui-image-reveal
     height: 120px
     resize: none
     padding: 8px 16px
+
+  // Grows with its text (TextArea's autoGrow sets the height): from about
+  // two lines to 300px, then it scrolls.
+  &.auto-grow textarea
+    min-height: 72px
+    max-height: 300px
+    overflow-y: auto
 /* End: INPUTS */
 
 /* MODAL */
@@ -2044,6 +2150,9 @@ img.ui-image-reveal
     display: flex
     gap: 8px
 
+    // The page stays the device's own select: the paginator floats at the
+    // screen's bottom, where a list would open off it, and a page is never
+    // searched for.
     select
       @extend .t-xxs
       height: 20px
@@ -2098,6 +2207,74 @@ img.ui-image-reveal
     box-shadow: none
     color: var(--textSoft)
     pointer-events: none
+
+// A select drawn as a button that opens the app's own list (Select's
+// ListSelect): the same box, the choice trailing off before the chevron,
+// the placeholder muted until answered.
+.ui-select.list-select
+  border: none
+  padding-right: 40px
+  color: var(--highlight)
+  font-family: inherit
+  text-align: left
+  display: flex
+  align-items: center
+
+  &.unanswered
+    color: var(--textSoft)
+
+  &.read-only
+    pointer-events: none
+
+  &[aria-expanded="true"]
+    box-shadow: 0 0 0 2px var(--borderMedium)
+
+  .list-select-text
+    min-width: 0
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+// What a list select posts with its form, and what keeps a required one
+// from posting empty: in the page for the browser to point at, never seen.
+.list-select-value
+  position: absolute
+  width: 1px
+  height: 1px
+  opacity: 0
+  pointer-events: none
+
+// A toolbar's select ("Sorted by", "Currency"): its choice underlined, the
+// chevron after it, as wide as what it reads. Native or the app's list.
+.ui-select.standard
+  @extend .t-xxs
+  width: auto
+  height: auto
+  border-radius: 0
+  padding: 0 12px 0 0
+  border-bottom: 1px solid var(--highlight)
+  background: url('../assets/dropdown-black.svg') right center no-repeat
+  box-shadow: none
+  color: var(--highlight)
+  field-sizing: content
+
+  &:focus,
+  &[aria-expanded="true"]
+    box-shadow: none
+
+  &.list-select
+    display: inline-flex
+    border-bottom: 1px solid var(--highlight)
+
+  // Busy or off: the same text and chevron, muted, never the form's grey box.
+  &:disabled
+    background: url('../assets/dropdown-black.svg') right center no-repeat !important
+    border-bottom-color: var(--borderMedium)
+    color: var(--textSoft)
+
+.dark
+  .ui-select.standard:disabled
+    background-image: url('../assets/dropdown-white.svg') !important
 
 .dark
   .ui-select
@@ -2711,6 +2888,27 @@ img.ui-image-reveal
   overflow-wrap: break-word
   white-space: normal
   pointer-events: none
+
+  // Its arrow, pointing at what it is about: a square turned on its corner,
+  // in the bubble's own fill and border, across the gap to the anchor.
+  &[data-side]::before
+    content: ""
+    width: 8px
+    height: 8px
+    border-style: solid
+    border-color: inherit
+    background: inherit
+    position: absolute
+    left: calc(var(--arrow-x) - 5px)
+    rotate: 45deg
+
+  &[data-side="below"]::before
+    top: -5px
+    border-width: 1px 0 0 1px
+
+  &[data-side="above"]::before
+    bottom: -5px
+    border-width: 0 1px 1px 0
 
 // Dark
 .dark

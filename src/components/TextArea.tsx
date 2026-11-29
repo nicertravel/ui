@@ -1,20 +1,40 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, TextareaHTMLAttributes } from "react";
 
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+  /**
+   * Grows with its text, from about two lines to a ceiling, then scrolls:
+   * a long note reads whole instead of hiding under the box's edge.
+   */
+  autoGrow?: boolean;
   label?: string;
 }
 
 export default function TextArea({
+  autoGrow = false,
   label,
   defaultValue,
   ...rest
 }: TextAreaProps) {
   const [text, setText] = useState<string>("");
+  const areaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     setText(defaultValue?.toString() || "");
   }, [defaultValue]);
+
+  // As tall as its text, measured before it paints; the stylesheet keeps
+  // it between its floor and its ceiling.
+  const shown = rest.value ?? text;
+  useLayoutEffect(() => {
+    const area = areaRef.current;
+    if (!(autoGrow && area)) {
+      return;
+    }
+    area.style.height = "auto";
+    const edges = area.offsetHeight - area.clientHeight;
+    area.style.height = `${area.scrollHeight + edges}px`;
+  }, [autoGrow, shown]);
 
   function handleChange(e: ChangeEvent<HTMLTextAreaElement>) {
     setText(e.target.value);
@@ -24,10 +44,11 @@ export default function TextArea({
 
   // Render
   return (
-    <div className="ui-text-area">
+    <div className={autoGrow ? "ui-text-area auto-grow" : "ui-text-area"}>
       <textarea
         className={text.length > 0 ? "filled" : undefined}
         placeholder=" " // Don't remove
+        ref={areaRef}
         {...rest}
         onChange={handleChange}
       />

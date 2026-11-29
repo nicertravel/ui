@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
+import Select from "./Select";
+
 interface PriceProps {
   /** Names the field when no visible label is tied to it. */
   "aria-label"?: string;
@@ -89,16 +91,12 @@ export default function PriceInput({
       />
 
       {currencySelector ? (
-        <select
+        <Select
+          aria-label="Currency"
           defaultValue={defaultCurrency}
           onChange={(e) => onCurrencyChange?.(e.currentTarget.value)}
-        >
-          {dropdownOptions?.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+          options={dropdownOptions}
+        />
       ) : (
         <b>$</b>
       )}

@@ -71,6 +71,12 @@ export interface SideNavProps {
   pathname: string;
 }
 
+/**
+ * The room a page in hand takes above and below its row while the menu is
+ * reordered, out of the 24px between rows; the styles' `.nav-row.held`.
+ */
+const NAV_ROW_PAD = 8;
+
 /** A page is active on its own path and its sub-pages: "/bookings" is not on "/commissions/bookings". */
 const isActive = (pathname: string, route: string) =>
   pathname === route || pathname.startsWith(`${route}/`);
@@ -132,12 +138,18 @@ export default function SideNav({
   const canEdit = Boolean(arrangementKey) && movable.length > 0;
 
   // While editing, every page this person may see, the hidden ones too,
-  // dragged into their order where they stand.
-  const drag = useDragOrder(menuRef, movableKeys, (order) =>
-    arrange({
-      ...arrangement,
-      columns: withShownOrder(arrangement.columns, movableKeys, order),
-    })
+  // dragged into their order where they stand. A row is as tall as its
+  // mark: the one in hand, and its place, take some of the gap around it
+  // (`NAV_ROW_PAD`, the held row's margin in the styles).
+  const drag = useDragOrder(
+    menuRef,
+    movableKeys,
+    (order) =>
+      arrange({
+        ...arrangement,
+        columns: withShownOrder(arrangement.columns, movableKeys, order),
+      }),
+    { pad: NAV_ROW_PAD }
   );
   const editRows = drag.order.flatMap((key) =>
     movable.filter((item) => item.key === key)
