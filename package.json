@@ -1,11 +1,11 @@
 {
-  "name": "@withnicer/ui",
+  "name": "@nicertravel/ui",
   "version": "0.0.0-semantic-release",
   "description": "Nicer's design system: React primitives, tokens and styles.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/withnicer/ui.git"
+    "url": "git+https://github.com/nicertravel/ui.git"
   },
   "files": [
     "dist",

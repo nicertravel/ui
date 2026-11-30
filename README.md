@@ -1,13 +1,13 @@
-# @withnicer/ui
+# @nicertravel/ui
 
-[![Release](https://github.com/withnicer/ui/actions/workflows/release.yml/badge.svg)](https://github.com/withnicer/ui/actions/workflows/release.yml) [![npm](https://img.shields.io/npm/v/@withnicer/ui)](https://www.npmjs.com/package/@withnicer/ui)
+[![Release](https://github.com/nicertravel/ui/actions/workflows/release.yml/badge.svg)](https://github.com/nicertravel/ui/actions/workflows/release.yml) [![npm](https://img.shields.io/npm/v/@nicertravel/ui)](https://www.npmjs.com/package/@nicertravel/ui)
 
 Nicer's design system: the React 19 components, design tokens and global styles behind the advisor portal, the traveler booking site, Pay and Octopus.
 
 ## Install
 
 ```sh
-bun add @withnicer/ui react react-dom styled-components
+bun add @nicertravel/ui react react-dom styled-components
 bun add -d sass
 ```
 
@@ -18,8 +18,8 @@ React, React DOM and styled-components are peer dependencies, so the app and the
 Load the styles once, at the app root, then import components:
 
 ```tsx
-import "@withnicer/ui/styles.sass";
-import { Button, ThemeProvider } from "@withnicer/ui";
+import "@nicertravel/ui/styles.sass";
+import { Button, ThemeProvider } from "@nicertravel/ui";
 
 export const App = () => (
   <ThemeProvider>
@@ -32,10 +32,10 @@ export const App = () => (
 
 | Entry | Contents |
 | --- | --- |
-| `@withnicer/ui` | Components, contexts, hooks and utilities, all listed in [`src/index.ts`](src/index.ts) |
-| `@withnicer/ui/styles.sass` | Tokens, typography, dark mode, the reset, the icon font and The Seasons and Inter fonts |
-| `@withnicer/ui/dial-codes.json` | Country dial codes with flags, for phone inputs |
-| `@withnicer/ui/fonts/<file>` | The Seasons font files (for PDFs and canvases that need a URL) |
+| `@nicertravel/ui` | Components, contexts, hooks and utilities, all listed in [`src/index.ts`](src/index.ts) |
+| `@nicertravel/ui/styles.sass` | Tokens, typography, dark mode, the reset, the icon font and The Seasons and Inter fonts |
+| `@nicertravel/ui/dial-codes.json` | Country dial codes with flags, for phone inputs |
+| `@nicertravel/ui/fonts/<file>` | The Seasons font files (for PDFs and canvases that need a URL) |
 
 Components: Actions, AgencyMark, Autocomplete, Button, Calendar, CardInput, Check, DateInput, DetailDrawer, Dialog, Dropdown, EmptyState, ErrorBoundary, FileInput, Grip, Icon, IconButton, MaintenanceGate, Modal, NavButton, NumberInput, Overlay, Paginator, PhoneInput, PriceInput, RadioButton, RangeSlider, Select, Separator, SideNav, SignInCard, Spinner, StatusManager, Switch, Tabs, Tag, TextArea, TextInput, ThemeProvider, ThemeSwitch, TimeInput, Toast, Toggle, Tooltip and Tour.
 
