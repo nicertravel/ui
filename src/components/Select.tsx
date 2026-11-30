@@ -6,6 +6,7 @@ import type {
 } from "react";
 
 import Dropdown from "./Dropdown";
+import FieldError from "./FieldError";
 
 export interface SelectOption {
   defaultValue?: string;
@@ -21,6 +22,8 @@ export interface SelectOption {
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   defaultValue?: string;
+  /** What is wrong with the choice, under the select as a text input's. */
+  error?: string;
   options?: SelectOption[];
   placeholder?: string;
   readOnly?: boolean;
@@ -62,19 +65,27 @@ const touchScreen = (): boolean => {
  * own picker. A choice that searches the server or takes free text is an
  * Autocomplete instead. Several at once stay the native select.
  */
-export default function Select({ searchable, ...props }: SelectProps) {
+export default function Select({ error, searchable, ...props }: SelectProps) {
   const count = props.options?.length ?? 0;
-  if (
+  const field =
     props.multiple ||
-    (!searchable && count < TOUCH_SEARCH_FROM && touchScreen())
-  ) {
-    return <NativeSelect {...props} />;
-  }
-  return (
-    <ListSelect
-      {...props}
-      search={Boolean(searchable) || count >= SEARCH_FROM}
-    />
+    (!searchable && count < TOUCH_SEARCH_FROM && touchScreen()) ? (
+      <NativeSelect {...props} />
+    ) : (
+      <ListSelect
+        {...props}
+        search={Boolean(searchable) || count >= SEARCH_FROM}
+      />
+    );
+  // Under the select, as a text input's: the select has no box of its own
+  // to hold it.
+  return error ? (
+    <>
+      {field}
+      <FieldError>{error}</FieldError>
+    </>
+  ) : (
+    field
   );
 }
 

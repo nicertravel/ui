@@ -1,17 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, TextareaHTMLAttributes } from "react";
 
+import FieldError from "./FieldError";
+
 interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /**
    * Grows with its text, from about two lines to a ceiling, then scrolls:
    * a long note reads whole instead of hiding under the box's edge.
    */
   autoGrow?: boolean;
+  /** What is wrong with the text, under the box as a text input's. */
+  error?: string;
   label?: string;
 }
 
 export default function TextArea({
   autoGrow = false,
+  error,
   label,
   defaultValue,
   ...rest
@@ -46,6 +51,7 @@ export default function TextArea({
   return (
     <div className={autoGrow ? "ui-text-area auto-grow" : "ui-text-area"}>
       <textarea
+        aria-invalid={error ? true : undefined}
         className={text.length > 0 ? "filled" : undefined}
         placeholder=" " // Don't remove
         ref={areaRef}
@@ -54,6 +60,8 @@ export default function TextArea({
       />
 
       {label && <label>{label}</label>}
+
+      {error ? <FieldError>{error}</FieldError> : null}
     </div>
   );
 }

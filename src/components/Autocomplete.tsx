@@ -8,6 +8,8 @@ import TextInput from "./TextInput";
 
 interface AutocompleteProps<T> extends InputHTMLAttributes<HTMLInputElement> {
   defaultOptions?: DropdownOption<T>[];
+  /** What is wrong with the choice, under the field as a text input's. */
+  error?: string;
   icon?: string;
   inputValue?: string;
   isLoading?: boolean;

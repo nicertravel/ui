@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent, MouseEvent } from "react";
 
 import dialCodes from "../utils/dial-codes.json";
 import Dropdown from "./Dropdown";
+import FieldError from "./FieldError";
 import Icon from "./Icon";
 
 export interface Phone {
@@ -199,13 +200,7 @@ export default function PhoneInput({
 
       {label ? <label htmlFor={inputId}>{label}</label> : null}
 
-      {error ? (
-        <div className="error">
-          <Icon name="alert" size={12} />
-
-          <p className="t-xxs">{error}</p>
-        </div>
-      ) : null}
+      {error ? <FieldError>{error}</FieldError> : null}
     </div>
   );
 }

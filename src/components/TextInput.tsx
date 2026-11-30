@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { InputHTMLAttributes } from "react";
 
+import FieldError from "./FieldError";
 import Icon from "./Icon";
 import Spinner from "./Spinner";
 
@@ -22,10 +23,13 @@ export default function TextInput({
   // The label names its field for assistive technology and getByLabelText.
   const generatedId = useId();
   const inputId = id ?? generatedId;
+  const errorId = `${inputId}-error`;
 
   return (
     <div className={`ui-text-input ${icon ? "icon" : ""}`}>
       <input
+        aria-describedby={error ? errorId : undefined}
+        aria-invalid={error ? true : undefined}
         id={inputId}
         placeholder=" " // Don't remove
         type="text"
@@ -38,13 +42,7 @@ export default function TextInput({
 
       {isLoading && <Spinner color="light" size={16} />}
 
-      {error && (
-        <div className="error">
-          <Icon name="alert" size={12} />
-
-          <p className="t-xxs">{error}</p>
-        </div>
-      )}
+      {error ? <FieldError id={errorId}>{error}</FieldError> : null}
     </div>
   );
 }
