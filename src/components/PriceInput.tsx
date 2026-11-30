@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 
+import FieldError from "./FieldError";
 import Select from "./Select";
 
 interface PriceProps {
@@ -10,6 +11,8 @@ interface PriceProps {
   defaultCurrency?: string;
   defaultValue?: string;
   disabled?: boolean;
+  /** What is wrong with the amount, under the field as a text input's. */
+  error?: string;
   id?: string;
   max?: number;
   min?: number;
@@ -28,6 +31,7 @@ export default function PriceInput({
   defaultCurrency = "USD",
   defaultValue = "",
   disabled,
+  error,
   name,
   onChange,
   onCurrencyChange,
@@ -79,6 +83,7 @@ export default function PriceInput({
   return (
     <div className="ui-price-input" id={id}>
       <input
+        aria-invalid={error ? true : undefined}
         aria-label={ariaLabel}
         disabled={disabled}
         name={name}
@@ -100,6 +105,8 @@ export default function PriceInput({
       ) : (
         <b>$</b>
       )}
+
+      {error ? <FieldError>{error}</FieldError> : null}
     </div>
   );
 }

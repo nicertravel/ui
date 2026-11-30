@@ -1748,15 +1748,22 @@ img.ui-image-reveal
       left: 12px
       pointer-events: none
 
-  > .error
-    padding-top: 8px
-    display: flex
-    align-items: center
-    padding: 8px
 
-    .ui-icon,
-    p
-      color: var(--textNegative)
+// Field error: what is wrong with a field, the same under every field and
+// in a field's bubble. The icon sits on the first line when the words wrap.
+.ui-field-error
+  display: flex
+  align-items: flex-start
+  gap: 4px
+  padding: 8px
+
+  .ui-icon
+    flex: none
+    margin-top: 4px
+
+  .ui-icon,
+  p
+    color: var(--textNegative)
 
 // Phone input
 .ui-phone-input

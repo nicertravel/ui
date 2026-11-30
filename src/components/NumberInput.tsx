@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import type { ChangeEvent } from "react";
 
-import Icon from "./Icon";
+import FieldError from "./FieldError";
 import NavButton from "./NavButton";
 
 interface NumberInputProps {
@@ -173,13 +173,7 @@ export default function NumberInput({
         size="s"
       />
 
-      {error ? (
-        <div className="error">
-          <Icon name="alert" size={12} />
-
-          <p className="t-xxs">{error}</p>
-        </div>
-      ) : null}
+      {error ? <FieldError>{error}</FieldError> : null}
     </div>
   );
 }

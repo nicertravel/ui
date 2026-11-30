@@ -38,6 +38,8 @@ export { default as EmptyState } from "./components/EmptyState";
 
 export { default as ErrorBoundary } from "./components/ErrorBoundary";
 
+export * from "./components/FieldError";
+
 export * from "./components/FileInput";
 export { default as FileInput } from "./components/FileInput";
 
