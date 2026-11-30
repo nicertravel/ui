@@ -1846,6 +1846,21 @@ img.ui-image-reveal
     left: 50%
     transform: translate(-50%, -50%)
 
+  // The format while the field has the cursor, in its placeholder's tone:
+  // what is typed covers it from the left (12-DD-YYYY). The component
+  // places it over the text, in the field's own type.
+  > .format
+    display: flex
+    align-items: center
+    color: var(--highlight)
+    opacity: .5
+    white-space: pre
+    position: absolute
+    pointer-events: none
+
+    > span
+      color: transparent
+
 // Time input
 .ui-time-input
   @extend .ui-text-input

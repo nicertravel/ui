@@ -1,17 +1,26 @@
 import dayjs from "dayjs";
-import { useId, useState } from "react";
-import type { Dispatch, InputHTMLAttributes, SetStateAction } from "react";
+import { useId, useRef, useState } from "react";
+import type {
+  CSSProperties,
+  Dispatch,
+  InputHTMLAttributes,
+  SetStateAction,
+} from "react";
 
 import { formatDate } from "../utils/dates";
+import FieldError from "./FieldError";
 import Icon from "./Icon";
+import { TooltipBubble } from "./Tooltip";
 
 export interface DateInputV2Props extends InputHTMLAttributes<HTMLInputElement> {
+  /** What is wrong with the date, under the field as a text input's. */
+  error?: string;
   label?: string;
   /**
    * The latest and earliest days a typed date may be (YYYY-MM-DD), as the
    * calendar's own bounds: a whole day outside them isn't handed on, and
-   * the field says which days are. A host that words its own range error
-   * leaves them out.
+   * a bubble under the field says which days are while it has the cursor.
+   * A host that words its own range error leaves them out.
    */
   maxDate?: string;
   minDate?: string;
@@ -25,6 +34,9 @@ export interface DateInputV2Props extends InputHTMLAttributes<HTMLInputElement> 
   onType?: (value: string | null) => void;
   setCalendarVisible: Dispatch<SetStateAction<boolean>>;
 }
+
+/** The format a typed date takes, shown in the field while it has the cursor. */
+const FORMAT = "MM-DD-YYYY";
 
 const readable = (date: string): string => dayjs(date).format("MMM D, YYYY");
 
@@ -60,34 +72,65 @@ export const typedDate = (text: string): string | null => {
   return dayjs(iso).format("YYYY-MM-DD") === iso ? iso : null;
 };
 
+/** Where the format sits: over the field's text, in the field's own type. */
+const formatBox = (input: HTMLInputElement): CSSProperties => {
+  const style = window.getComputedStyle(input);
+  return {
+    fontFamily: style.fontFamily,
+    fontSize: style.fontSize,
+    fontWeight: style.fontWeight,
+    height: input.offsetHeight,
+    left: input.offsetLeft,
+    letterSpacing: style.letterSpacing,
+    paddingLeft: style.paddingLeft,
+    top: input.offsetTop,
+  };
+};
+
 export const DateInputV2 = ({
+  error,
   label,
   maxDate,
   minDate,
   onType,
+  placeholder = "Select date",
   setCalendarVisible,
   ...rest
 }: DateInputV2Props) => {
   const generatedId = useId();
   const inputId = rest.id ?? generatedId;
+  const errorId = `${inputId}-error`;
+  const inputRef = useRef<HTMLInputElement>(null);
   // What is being typed; null shows the stored day.
   const [typed, setTyped] = useState<string | null>(null);
   // A whole day typed outside the bounds: not handed on, and said.
   const [outOfRange, setOutOfRange] = useState(false);
+  // Set while the field has the cursor: where its format shows.
+  const [box, setBox] = useState<CSSProperties | null>(null);
   const stored = isEmpty(rest.value) ? "" : formatDate(rest.value as string);
+  const text = typed ?? stored;
+  // The rest of the format after what is typed: 12-DD-YYYY.
+  const remaining = box ? FORMAT.slice(text.length) : "";
 
   return (
     <div className="ui-date-input">
       {onType ? (
         <input
+          aria-describedby={
+            outOfRange || error ? errorId : rest["aria-describedby"]
+          }
+          aria-invalid={outOfRange || Boolean(error) || undefined}
           autoComplete="off"
           disabled={rest.disabled}
           id={inputId}
           inputMode="numeric"
-          aria-invalid={outOfRange || undefined}
-          onBlur={() => {
+          onBlur={(event) => {
+            // A date half typed, or out of range, leaves with the cursor:
+            // the field shows the stored day again.
             setTyped(null);
             setOutOfRange(false);
+            setBox(null);
+            rest.onBlur?.(event);
           }}
           onChange={(event) => {
             const next = masked(event.target.value);
@@ -107,13 +150,21 @@ export const DateInputV2 = ({
             }
             onType(day);
           }}
-          placeholder="MM-DD-YYYY"
+          onFocus={(event) => {
+            setBox(formatBox(event.currentTarget));
+            rest.onFocus?.(event);
+          }}
+          // At rest the field's name; with the cursor, its format instead.
+          placeholder={box ? "" : placeholder}
+          ref={inputRef}
           required={rest.required}
           type="text"
-          value={typed ?? stored}
+          value={text}
         />
       ) : (
         <input
+          aria-describedby={error ? errorId : rest["aria-describedby"]}
+          aria-invalid={error ? true : undefined}
           id={inputId}
           disabled={rest.disabled}
           readOnly
@@ -131,12 +182,19 @@ export const DateInputV2 = ({
               setCalendarVisible(true);
             }
           }}
-          placeholder="Select date"
+          placeholder={placeholder}
           required={rest.required}
           type="text"
           value={stored}
         />
       )}
+
+      {box && remaining ? (
+        <span aria-hidden className="format" style={box}>
+          <span>{text}</span>
+          {remaining}
+        </span>
+      ) : null}
 
       {label && <label htmlFor={inputId}>{label}</label>}
 
@@ -149,11 +207,18 @@ export const DateInputV2 = ({
         <Icon name="calendar" size={16} />
       </button>
 
-      {outOfRange ? (
-        <div className="error" role="alert">
-          <Icon name="alert" size={12} />
-          <p className="t-xxs">{rangeError(minDate, maxDate)}</p>
-        </div>
+      {/* While typing, a bubble: a line under the field would push a search
+          bar's row taller. The host's own error stays under the field. */}
+      {outOfRange && box ? (
+        <TooltipBubble
+          anchor={inputRef}
+          className="error"
+          label={
+            <FieldError id={errorId}>{rangeError(minDate, maxDate)}</FieldError>
+          }
+        />
+      ) : error ? (
+        <FieldError id={errorId}>{error}</FieldError>
       ) : null}
     </div>
   );
