@@ -2895,6 +2895,22 @@ img.ui-image-reveal
   overflow-wrap: break-word
   white-space: normal
   pointer-events: none
+  // In from the anchor's side.
+  --enter-y: -4px
+  animation: ui-tooltip-in 200ms var(--easeOutExpo)
+
+  @media (prefers-reduced-motion: reduce)
+    animation: none
+
+  &[data-side="above"]
+    --enter-y: 4px
+
+  // A field's error: the field error's own line, a little roomier.
+  &.error
+    padding: 4px 8px
+
+    .ui-field-error
+      padding: 0
 
   // Its arrow, pointing at what it is about: a square turned on its corner,
   // in the bubble's own fill and border, across the gap to the anchor.
@@ -2916,6 +2932,11 @@ img.ui-image-reveal
   &[data-side="above"]::before
     bottom: -5px
     border-width: 0 1px 1px 0
+
+@keyframes ui-tooltip-in
+  from
+    opacity: 0
+    translate: 0 var(--enter-y)
 
 // Dark
 .dark

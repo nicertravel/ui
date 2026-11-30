@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { createPortal } from "react-dom";
 
 interface TooltipProps {
@@ -10,6 +11,16 @@ interface TooltipProps {
   label: React.ReactNode;
 }
 
+interface TooltipBubbleProps {
+  /** What the bubble is about: it opens next to it, its arrow at its middle. */
+  anchor: RefObject<HTMLElement | null>;
+  className?: string;
+  id?: string;
+  label: React.ReactNode;
+  /** "alert" for a bubble that says something went wrong, read out at once. */
+  role?: "alert" | "tooltip";
+}
+
 const MAX_WIDTH = 300;
 /** Gap between the anchor and the bubble. */
 const OFFSET = 8;
@@ -19,13 +30,105 @@ const EDGE = 16;
 const ARROW_INSET = 12;
 
 /**
- * A hover label. The bubble renders on `document.body` at fixed viewport
- * coordinates, so a scrolling rail or a card with `overflow: hidden` can't
- * clip it. It opens below the anchor, left edges aligned; it moves above
- * when there is no room below and slides left to stay on screen. Its arrow
- * points at the anchor's middle, wherever the bubble slid to. Content
- * that needs its own styles must carry them (a styled element as `label`),
- * since the bubble no longer sits inside the host's markup.
+ * The bubble alone, open while it is rendered: a Tooltip's, or one a field
+ * opens on its own (a typed date out of range). It renders on
+ * `document.body` at fixed viewport coordinates, so a scrolling rail or a
+ * card with `overflow: hidden` can't clip it. It opens below the anchor,
+ * left edges aligned; it moves above when there is no room below and
+ * slides left to stay on screen. Its arrow points at the anchor's middle,
+ * wherever the bubble slid to. Content that needs its own styles must
+ * carry them (a styled element as `label`), since the bubble doesn't sit
+ * inside the host's markup.
+ */
+export function TooltipBubble({
+  anchor,
+  className,
+  id,
+  label,
+  role = "tooltip",
+}: TooltipBubbleProps) {
+  const [position, setPosition] = useState<{
+    /** The arrow's distance from the bubble's left edge. */
+    arrow: number;
+    left: number;
+    side: "above" | "below";
+    top: number;
+  }>();
+  const bubbleRef = useRef<HTMLDivElement>(null);
+
+  // Measured before paint, so the bubble never flashes at the corner; again
+  // as the page resizes or scrolls (captured, so a scrolling rail moves it
+  // too, not only the page).
+  useLayoutEffect(() => {
+    const calculatePosition = () => {
+      if (!(bubbleRef.current && anchor.current)) {
+        return;
+      }
+
+      const box = anchor.current.getBoundingClientRect();
+      const { height, width } = bubbleRef.current.getBoundingClientRect();
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+
+      let left = box.left;
+      if (left + width > viewportWidth - EDGE) {
+        left = box.right - width;
+      }
+      left = Math.max(EDGE, Math.min(left, viewportWidth - EDGE - width));
+
+      let top = box.bottom + OFFSET;
+      let side: "above" | "below" = "below";
+      const above = box.top - OFFSET - height;
+      if (top + height > viewportHeight - EDGE && above >= EDGE) {
+        top = above;
+        side = "above";
+      }
+
+      const arrow = Math.min(
+        Math.max(box.left + box.width / 2 - left, ARROW_INSET),
+        width - ARROW_INSET
+      );
+
+      setPosition({ arrow, left, side, top });
+    };
+
+    calculatePosition();
+    window.addEventListener("resize", calculatePosition);
+    window.addEventListener("scroll", calculatePosition, true);
+    return () => {
+      window.removeEventListener("resize", calculatePosition);
+      window.removeEventListener("scroll", calculatePosition, true);
+    };
+  }, [anchor, label]);
+
+  return createPortal(
+    <div
+      className={["ui-tooltip-bubble", "t-xxs", className]
+        .filter(Boolean)
+        .join(" ")}
+      data-side={position?.side}
+      id={id}
+      ref={bubbleRef}
+      role={role}
+      style={
+        {
+          "--arrow-x": `${position?.arrow ?? ARROW_INSET}px`,
+          left: position?.left ?? 0,
+          maxWidth: `min(${MAX_WIDTH}px, calc(100vw - ${EDGE * 2}px))`,
+          top: position?.top ?? 0,
+          visibility: position ? "visible" : "hidden",
+        } as React.CSSProperties
+      }
+    >
+      {label}
+    </div>,
+    document.body
+  );
+}
+
+/**
+ * A hover label: its bubble opens while the pointer or the focus is on what
+ * it wraps.
  */
 export default function Tag({
   label,
@@ -35,70 +138,7 @@ export default function Tag({
   ...rest
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
-  const [position, setPosition] = useState<{
-    /** The arrow's distance from the bubble's left edge. */
-    arrow: number;
-    left: number;
-    side: "above" | "below";
-    top: number;
-  }>();
-  const tooltipRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-
-  const calculatePosition = () => {
-    if (!(tooltipRef.current && containerRef.current)) {
-      return;
-    }
-
-    const anchor = containerRef.current.getBoundingClientRect();
-    const { height, width } = tooltipRef.current.getBoundingClientRect();
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-
-    let left = anchor.left;
-    if (left + width > viewportWidth - EDGE) {
-      left = anchor.right - width;
-    }
-    left = Math.max(EDGE, Math.min(left, viewportWidth - EDGE - width));
-
-    let top = anchor.bottom + OFFSET;
-    let side: "above" | "below" = "below";
-    const above = anchor.top - OFFSET - height;
-    if (top + height > viewportHeight - EDGE && above >= EDGE) {
-      top = above;
-      side = "above";
-    }
-
-    const arrow = Math.min(
-      Math.max(anchor.left + anchor.width / 2 - left, ARROW_INSET),
-      width - ARROW_INSET
-    );
-
-    setPosition({ arrow, left, side, top });
-  };
-
-  // Measured before paint, so the bubble never flashes at the corner.
-  useLayoutEffect(() => {
-    if (visible) {
-      calculatePosition();
-    } else {
-      setPosition(undefined);
-    }
-  }, [visible, label]);
-
-  useEffect(() => {
-    if (!visible) {
-      return;
-    }
-    const handle = () => calculatePosition();
-    window.addEventListener("resize", handle);
-    // Capture, so a scrolling rail moves it too, not only the page.
-    window.addEventListener("scroll", handle, true);
-    return () => {
-      window.removeEventListener("resize", handle);
-      window.removeEventListener("scroll", handle, true);
-    };
-  }, [visible]);
 
   return (
     <div
@@ -113,28 +153,9 @@ export default function Tag({
       onMouseEnter={() => setVisible(true)}
       onMouseLeave={() => setVisible(false)}
     >
-      {visible && !disabled
-        ? createPortal(
-            <div
-              className="ui-tooltip-bubble t-xxs"
-              data-side={position?.side}
-              ref={tooltipRef}
-              role="tooltip"
-              style={
-                {
-                  "--arrow-x": `${position?.arrow ?? ARROW_INSET}px`,
-                  left: position?.left ?? 0,
-                  maxWidth: `min(${MAX_WIDTH}px, calc(100vw - ${EDGE * 2}px))`,
-                  top: position?.top ?? 0,
-                  visibility: position ? "visible" : "hidden",
-                } as React.CSSProperties
-              }
-            >
-              {label}
-            </div>,
-            document.body
-          )
-        : null}
+      {visible && !disabled ? (
+        <TooltipBubble anchor={containerRef} label={label} />
+      ) : null}
       {children}
     </div>
   );
