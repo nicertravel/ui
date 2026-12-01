@@ -1748,6 +1748,33 @@ img.ui-image-reveal
       left: 12px
       pointer-events: none
 
+  // Its X while it holds text (onClear), over the field's right end; after
+  // the icon's rule, so the X's icon stays in its button.
+  &.clearable input
+    padding-right: 40px
+
+  > .clear
+    width: 24px
+    height: 24px
+    border-radius: 50%
+    display: grid
+    place-items: center
+    position: absolute
+    top: 8px
+    right: 8px
+    color: var(--textSoft)
+    cursor: pointer
+    transition: background 150ms, color 150ms
+
+    .ui-icon
+      opacity: 1
+      position: static
+
+    &:hover,
+    &:focus-visible
+      background: var(--bgSoft)
+      color: var(--highlight)
+
 
 // Field error: what is wrong with a field, the same under every field and
 // in a field's bubble. The icon sits on the first line when the words wrap.

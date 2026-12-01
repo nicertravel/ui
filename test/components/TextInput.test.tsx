@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 import TextInput from "../../src/components/TextInput";
 
@@ -58,5 +65,54 @@ describe("TextInput", () => {
 
     expect(fieldOf("Email")).not.toBe(fieldOf("Phone"));
     expect(fieldOf("Email")).not.toBeNull();
+  });
+
+  it("shows its X while it holds text, and clears it there", async () => {
+    const onClear = vi.fn();
+    await render(
+      <TextInput onChange={() => undefined} onClear={onClear} value="" />
+    );
+    expect(container.querySelector("button.clear")).toBeNull();
+
+    await render(
+      <TextInput onChange={() => undefined} onClear={onClear} value="Miami" />
+    );
+    const clear = container.querySelector<HTMLButtonElement>("button.clear");
+    expect(clear?.getAttribute("aria-label")).toBe("Clear");
+    await act(async () => clear?.click());
+    expect(onClear).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(container.querySelector("input"));
+  });
+
+  it("empties the field from its X when the host lets go of the value", async () => {
+    // As a host that passes `value || undefined`: cleared, it stops
+    // controlling the input.
+    function Host() {
+      const [value, setValue] = useState<string | undefined>("Miami");
+      return (
+        <TextInput
+          onChange={() => undefined}
+          onClear={() => setValue(undefined)}
+          value={value}
+        />
+      );
+    }
+    await render(<Host />);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>("button.clear")?.click()
+    );
+    expect(container.querySelector("input")?.value).toBe("");
+  });
+
+  it("gives its X's place to the spinner while it loads", async () => {
+    await render(
+      <TextInput
+        isLoading
+        onChange={() => undefined}
+        onClear={() => undefined}
+        value="Miami"
+      />
+    );
+    expect(container.querySelector("button.clear")).toBeNull();
   });
 });
