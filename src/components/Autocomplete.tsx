@@ -14,6 +14,8 @@ interface AutocompleteProps<T> extends InputHTMLAttributes<HTMLInputElement> {
   inputValue?: string;
   isLoading?: boolean;
   label?: string;
+  /** Empties the field, as a text input's X (TextInput's `onClear`). */
+  onClear?: () => void;
   onInputChange?: (value: string) => void;
   onSelectOption?: (value?: T) => void;
   options: DropdownOption<T>[];
@@ -34,6 +36,7 @@ export default function Autocomplete<T>({
   onFocus,
   defaultOptions,
   icon,
+  onClear,
   ...rest
 }: AutocompleteProps<T>) {
   const [dropdownShown, setDropdownShown] = useState<boolean>(false);
@@ -73,6 +76,8 @@ export default function Autocomplete<T>({
         value={inputValue}
         {...rest}
         icon={icon}
+        // Its own spinner has the X's place while it searches.
+        onClear={isLoading ? undefined : onClear}
         onBlur={onBlur}
         onFocus={(e) => {
           if (!inputValue) {

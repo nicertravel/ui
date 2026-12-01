@@ -2,7 +2,14 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vite-plus/test";
 
 import TextInput from "../../src/components/TextInput";
 
@@ -58,5 +65,34 @@ describe("TextInput", () => {
 
     expect(fieldOf("Email")).not.toBe(fieldOf("Phone"));
     expect(fieldOf("Email")).not.toBeNull();
+  });
+
+  it("shows its X while it holds text, and clears it there", async () => {
+    const onClear = vi.fn();
+    await render(
+      <TextInput onChange={() => undefined} onClear={onClear} value="" />
+    );
+    expect(container.querySelector("button.clear")).toBeNull();
+
+    await render(
+      <TextInput onChange={() => undefined} onClear={onClear} value="Miami" />
+    );
+    const clear = container.querySelector<HTMLButtonElement>("button.clear");
+    expect(clear?.getAttribute("aria-label")).toBe("Clear");
+    await act(async () => clear?.click());
+    expect(onClear).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(container.querySelector("input"));
+  });
+
+  it("gives its X's place to the spinner while it loads", async () => {
+    await render(
+      <TextInput
+        isLoading
+        onChange={() => undefined}
+        onClear={() => undefined}
+        value="Miami"
+      />
+    );
+    expect(container.querySelector("button.clear")).toBeNull();
   });
 });
