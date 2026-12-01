@@ -75,7 +75,12 @@
   },
   "release": {
     "branches": [
-      "main"
+      "main",
+      {
+        "name": "dev",
+        "channel": "beta",
+        "prerelease": "beta"
+      }
     ],
     "plugins": [
       "@semantic-release/commit-analyzer",

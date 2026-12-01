@@ -57,7 +57,11 @@ Git hooks live in [`.vite-hooks`](.vite-hooks): before a commit, `vp staged` run
 
 ## Release
 
-Releases are automatic. Every push to `main` runs the [Release workflow](.github/workflows/release.yml): `vp check`, the build, then [semantic-release](https://semantic-release.gitbook.io), which picks the next version from the [Conventional Commits](https://www.conventionalcommits.org) since the last release, publishes to npm and writes the GitHub release.
+The release workflow checks and packs every push to `dev` and `main`. On `dev`, releasable Conventional Commits publish a prerelease to npm’s `beta` tag and create a GitHub prerelease. On `main`, those commits publish the stable version to `latest`. The frontend’s DEV dependency workflow adopts exact betas after building all four applications.
+
+```sh
+npm install @nicertravel/ui@beta
+```
 
 | Commit                                                             | Release |
 | ------------------------------------------------------------------ | ------- |
