@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import {
@@ -82,6 +82,26 @@ describe("TextInput", () => {
     await act(async () => clear?.click());
     expect(onClear).toHaveBeenCalledOnce();
     expect(document.activeElement).toBe(container.querySelector("input"));
+  });
+
+  it("empties the field from its X when the host lets go of the value", async () => {
+    // As a host that passes `value || undefined`: cleared, it stops
+    // controlling the input.
+    function Host() {
+      const [value, setValue] = useState<string | undefined>("Miami");
+      return (
+        <TextInput
+          onChange={() => undefined}
+          onClear={() => setValue(undefined)}
+          value={value}
+        />
+      );
+    }
+    await render(<Host />);
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>("button.clear")?.click()
+    );
+    expect(container.querySelector("input")?.value).toBe("");
   });
 
   it("gives its X's place to the spinner while it loads", async () => {

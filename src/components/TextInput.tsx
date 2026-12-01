@@ -66,8 +66,14 @@ export default function TextInput({
           aria-label="Clear"
           className="clear"
           onClick={() => {
+            const input = wrapperRef.current?.querySelector("input");
             onClear();
-            wrapperRef.current?.querySelector("input")?.focus();
+            if (input) {
+              // A host that empties its value to `undefined` stops
+              // controlling the input, which would keep the old text.
+              input.value = "";
+              input.focus();
+            }
           }}
           // The field keeps the cursor: a list open under it stays open.
           onMouseDown={(event) => event.preventDefault()}
