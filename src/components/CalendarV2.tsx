@@ -1,12 +1,19 @@
 import dayjs from "dayjs";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import Button from "./Button";
 import NavButton from "./NavButton";
 import Overlay from "./Overlay";
 
 export interface CalendarPropsV2 {
+  /**
+   * Under the days, over Done: what the picked days need besides
+   * themselves, as a car rental's pick-up and drop-off times. The days
+   * always take six weeks of room, so the calendar keeps its height from
+   * month to month with it too.
+   */
+  children?: ReactNode;
   /**
    * A click on the picked day unpicks it (one day only, not a range): Done
    * then reads as no date.
@@ -29,6 +36,7 @@ export interface CalendarPropsV2 {
 }
 
 export const CalendarV2 = ({
+  children,
   clearable,
   defaultFrom,
   defaultTo,
@@ -381,6 +389,8 @@ export const CalendarV2 = ({
             })}
           </div>
         )}
+
+        {variant === "days" ? children : null}
 
         {variant === "days" ? (
           <Button buttonType="primary" label="Done" onClick={done} size="m" />
