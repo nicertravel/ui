@@ -45,6 +45,13 @@ export default function Autocomplete<T>({
   onClear,
   ...rest
 }: AutocompleteProps<T>) {
+  const [dropdownShown, setDropdownShown] = useState<boolean>(false);
+  const [defaultOptionsDropdownShown, setDefaultOptionsDropdownShown] =
+    useState<boolean>(false);
+
+  // The X leaves the field empty and focused, as a fresh one: its suggestions
+  // open at once. Focus alone missed them, still holding the old text or
+  // already focused, until the field was left and entered again.
   const clear =
     clearable || onClear
       ? () => {
@@ -52,11 +59,10 @@ export default function Autocomplete<T>({
             onInputChange?.("");
           }
           onClear?.();
+          setDropdownShown(false);
+          setDefaultOptionsDropdownShown(true);
         }
       : undefined;
-  const [dropdownShown, setDropdownShown] = useState<boolean>(false);
-  const [defaultOptionsDropdownShown, setDefaultOptionsDropdownShown] =
-    useState<boolean>(false);
 
   const wrapperRef = useRef<HTMLDivElement>(null);
 
