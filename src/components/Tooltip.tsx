@@ -16,8 +16,9 @@ interface TooltipBubbleProps {
   anchor: RefObject<HTMLElement | null>;
   className?: string;
   /**
-   * No wider than its anchor, a longer line wrapping: bubbles of fields side
-   * by side (every missing field of a search bar) don't cover each other.
+   * No wider than its anchor, a longer line wrapping, and centred under it:
+   * bubbles of fields side by side (every missing field of a search bar)
+   * don't cover each other, each under the middle of its own field.
    */
   fit?: boolean;
   id?: string;
@@ -83,7 +84,7 @@ export function TooltipBubble({
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
 
-      let left = box.left;
+      let left = fit ? box.left + (box.width - width) / 2 : box.left;
       if (left + width > viewportWidth - EDGE) {
         left = box.right - width;
       }
