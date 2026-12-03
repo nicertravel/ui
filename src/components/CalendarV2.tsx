@@ -131,9 +131,11 @@ export const CalendarV2 = ({
     [year, month]
   );
 
-  // As many weeks as the month spans: a sixth row left empty read as a
-  // hole over Done, and over what a host shows there.
-  const weeks = Math.ceil((firstDayOfMonth + daysInMonth) / 7);
+  // Six weeks of room under the days alone, so Done stays put from month to
+  // month. With something under them (a car's times) only the weeks the
+  // month spans: an empty sixth row read as a hole over it. The calendar
+  // keeps its top then, and a shorter month ends higher.
+  const weeks = children ? Math.ceil((firstDayOfMonth + daysInMonth) / 7) : 6;
 
   // Opened centred, the calendar keeps its top while the months change: a
   // month of fewer weeks ends higher and the arrows stay under the pointer
