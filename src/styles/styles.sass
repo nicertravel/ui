@@ -1839,6 +1839,9 @@ img.ui-image-reveal
 
   input
     cursor: text
+    // Clear of the calendar's button: a date with its time runs that far.
+    padding-right: 40px
+    text-overflow: ellipsis
 
     &:disabled + button
       pointer-events: none
@@ -1910,6 +1913,11 @@ img.ui-image-reveal
     position: absolute
     top: 8px
     right: 8px
+
+    // AM and PM centred in their halves: the toggle's own inline padding
+    // was wider than a half of 80px and pushed each one right.
+    button
+      padding-inline: 0
 
 // Number input
 .ui-number-input
