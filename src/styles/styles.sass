@@ -1202,14 +1202,28 @@ img.ui-image-reveal
   align-items: center
   justify-content: center
 
-  // The desktop frame: the brand photo around the card.
+  // The desktop frame: the brand photo around the card. A quiet tile holds
+  // its place until the photo has loaded, then the photo fades in whole.
   > .frame
+    position: relative
     width: 800px
     height: 600px
     border-radius: 24px
     padding: 8px
-    background: url('/images/login/bg.png') center
-    background-size: cover
+    background: var(--bgSoft)
+
+    > .photo
+      position: absolute
+      inset: 0
+      width: 100%
+      height: 100%
+      object-fit: cover
+      border-radius: inherit
+      opacity: 0
+      transition: opacity 400ms var(--easeOutExpo)
+
+      &.shown
+        opacity: 1
 
   .card
     position: relative
@@ -1233,6 +1247,17 @@ img.ui-image-reveal
     .logo
       align-self: flex-start
       margin-bottom: 64px
+
+    // Nicer's mark keeps its 66px box while it loads, so the form below it
+    // stays put, and shows once it is whole.
+    img.logo
+      width: 66px
+      height: 66px
+      opacity: 0
+      transition: opacity 200ms var(--easeOutExpo)
+
+      &.shown
+        opacity: 1
 
     // An agency's mark on the 66px tile Nicer's own logo is drawn on.
     .logo.agency
@@ -1272,6 +1297,11 @@ img.ui-image-reveal
     .ui-button
       width: 100%
 
+  @media (prefers-reduced-motion: reduce)
+    > .frame > .photo,
+    .card img.logo
+      transition: none
+
   @media (max-width: 768px)
     > .frame
       width: 100%
@@ -1279,6 +1309,9 @@ img.ui-image-reveal
       border-radius: 0
       padding: 0
       background: none
+
+      > .photo
+        display: none
 
     .card
       width: 100%
