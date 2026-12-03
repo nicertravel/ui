@@ -15,6 +15,11 @@ interface TooltipBubbleProps {
   /** What the bubble is about: it opens next to it, its arrow at its middle. */
   anchor: RefObject<HTMLElement | null>;
   className?: string;
+  /**
+   * No wider than its anchor, a longer line wrapping: bubbles of fields side
+   * by side (every missing field of a search bar) don't cover each other.
+   */
+  fit?: boolean;
   id?: string;
   label: React.ReactNode;
   /** "alert" for a bubble that says something went wrong, read out at once. */
@@ -43,6 +48,7 @@ const ARROW_INSET = 12;
 export function TooltipBubble({
   anchor,
   className,
+  fit,
   id,
   label,
   role = "tooltip",
@@ -53,6 +59,8 @@ export function TooltipBubble({
     left: number;
     side: "above" | "below";
     top: number;
+    /** The anchor's width, the bubble's widest when it fits its anchor. */
+    width: number;
   }>();
   const bubbleRef = useRef<HTMLDivElement>(null);
 
@@ -66,6 +74,11 @@ export function TooltipBubble({
       }
 
       const box = anchor.current.getBoundingClientRect();
+      // Held to the anchor before it is measured, so its wrapped height is
+      // the one placed.
+      if (fit) {
+        bubbleRef.current.style.maxWidth = `${box.width}px`;
+      }
       const { height, width } = bubbleRef.current.getBoundingClientRect();
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
@@ -89,7 +102,7 @@ export function TooltipBubble({
         width - ARROW_INSET
       );
 
-      setPosition({ arrow, left, side, top });
+      setPosition({ arrow, left, side, top, width: box.width });
     };
 
     calculatePosition();
@@ -99,7 +112,7 @@ export function TooltipBubble({
       window.removeEventListener("resize", calculatePosition);
       window.removeEventListener("scroll", calculatePosition, true);
     };
-  }, [anchor, label]);
+  }, [anchor, fit, label]);
 
   return createPortal(
     <div
@@ -114,7 +127,10 @@ export function TooltipBubble({
         {
           "--arrow-x": `${position?.arrow ?? ARROW_INSET}px`,
           left: position?.left ?? 0,
-          maxWidth: `min(${MAX_WIDTH}px, calc(100vw - ${EDGE * 2}px))`,
+          maxWidth:
+            fit && position
+              ? `${position.width}px`
+              : `min(${MAX_WIDTH}px, calc(100vw - ${EDGE * 2}px))`,
           top: position?.top ?? 0,
           visibility: position ? "visible" : "hidden",
         } as React.CSSProperties
