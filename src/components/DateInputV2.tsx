@@ -33,6 +33,11 @@ export interface DateInputV2Props extends InputHTMLAttributes<HTMLInputElement> 
    */
   onType?: (value: string | null) => void;
   setCalendarVisible: Dispatch<SetStateAction<boolean>>;
+  /**
+   * After the date while the field isn't being typed in, as a car's pick-up
+   * time: "12-18-2026 · 10:30 AM". Typing takes the date alone.
+   */
+  suffix?: string;
 }
 
 /** The format a typed date takes, shown in the field while it has the cursor. */
@@ -95,6 +100,7 @@ export const DateInputV2 = ({
   onType,
   placeholder = "Select date",
   setCalendarVisible,
+  suffix,
   ...rest
 }: DateInputV2Props) => {
   const generatedId = useId();
@@ -108,7 +114,8 @@ export const DateInputV2 = ({
   // Set while the field has the cursor: where its format shows.
   const [box, setBox] = useState<CSSProperties | null>(null);
   const stored = isEmpty(rest.value) ? "" : formatDate(rest.value as string);
-  const text = typed ?? stored;
+  const text =
+    typed ?? (stored && suffix && !box ? `${stored} · ${suffix}` : stored);
   // The rest of the format after what is typed: 12-DD-YYYY.
   const remaining = box ? FORMAT.slice(text.length) : "";
 
@@ -185,7 +192,7 @@ export const DateInputV2 = ({
           placeholder={placeholder}
           required={rest.required}
           type="text"
-          value={stored}
+          value={stored && suffix ? `${stored} · ${suffix}` : stored}
         />
       )}
 

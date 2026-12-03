@@ -1,5 +1,12 @@
 import dayjs from "dayjs";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import type { MouseEvent, ReactNode } from "react";
 
 import Button from "./Button";
@@ -9,9 +16,7 @@ import Overlay from "./Overlay";
 export interface CalendarPropsV2 {
   /**
    * Under the days, over Done: what the picked days need besides
-   * themselves, as a car rental's pick-up and drop-off times. The days
-   * always take six weeks of room, so the calendar keeps its height from
-   * month to month with it too.
+   * themselves, as a car rental's pick-up and drop-off times.
    */
   children?: ReactNode;
   /**
@@ -125,6 +130,34 @@ export const CalendarV2 = ({
     () => dayjs(new Date(year, month, 1)).daysInMonth(),
     [year, month]
   );
+
+  // As many weeks as the month spans: a sixth row left empty read as a
+  // hole over Done, and over what a host shows there.
+  const weeks = Math.ceil((firstDayOfMonth + daysInMonth) / 7);
+
+  // Opened centred, the calendar keeps its top while the months change: a
+  // month of fewer weeks ends higher and the arrows stay under the pointer
+  // for the next click. Measured as laid out (offsetTop), not as drawn: the
+  // overlay opens with a scale.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [top, setTop] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    if (!visible) {
+      setTop(null);
+      return;
+    }
+    if (top === null && panelRef.current) {
+      setTop(panelRef.current.offsetTop);
+    }
+  }, [visible, top]);
+  useEffect(() => {
+    if (!visible) {
+      return;
+    }
+    const recentre = () => setTop(null);
+    window.addEventListener("resize", recentre);
+    return () => window.removeEventListener("resize", recentre);
+  }, [visible]);
 
   const prev = useCallback(() => {
     if (variant === "days") {
@@ -267,7 +300,14 @@ export const CalendarV2 = ({
   return (
     <Overlay onClick={confirm}>
       {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- propagation guard so clicks inside the panel do not reach the backdrop dismiss; it is not a control. */}
-      <div className="ui-calendar" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="ui-calendar"
+        onClick={(e) => e.stopPropagation()}
+        ref={panelRef}
+        style={
+          top === null ? undefined : { alignSelf: "flex-start", marginTop: top }
+        }
+      >
         <div>
           <NavButton buttonType="back" onClick={prev} size="l" />
           <p
@@ -295,7 +335,7 @@ export const CalendarV2 = ({
             </div>
 
             <div>
-              {Array.from({ length: 6 * 7 }).map((_, i) => {
+              {Array.from({ length: weeks * 7 }).map((_, i) => {
                 const slot = i + 1 - firstDayOfMonth;
                 const day = slot > 0 && slot <= daysInMonth ? slot : null;
 
