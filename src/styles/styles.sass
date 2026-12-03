@@ -1693,6 +1693,11 @@ img.ui-image-reveal
     &:focus
       box-shadow: 0 0 0 2px var(--borderMedium)
 
+    // A field that only opens something (a modal, a calendar) takes no
+    // caret: a click on it read as typing.
+    &[readonly]
+      caret-color: transparent
+
     &:not(:placeholder-shown) + label
       @extend .t-xxxs
       max-width: calc(100% - 24px)
@@ -1839,6 +1844,9 @@ img.ui-image-reveal
 
   input
     cursor: text
+    // Up to the calendar's button: a date with its time runs that far.
+    padding-right: 36px
+    text-overflow: ellipsis
 
     &:disabled + button
       pointer-events: none
@@ -1910,6 +1918,11 @@ img.ui-image-reveal
     position: absolute
     top: 8px
     right: 8px
+
+    // AM and PM centred in their halves: the toggle's own inline padding
+    // was wider than a half of 80px and pushed each one right.
+    button
+      padding-inline: 0
 
 // Number input
 .ui-number-input
@@ -2044,6 +2057,16 @@ img.ui-image-reveal
     position: absolute
     top: 12px
     right: 12px
+
+  // Its X only while the field has the cursor: elsewhere the place's name
+  // takes that room back, which a narrow search bar needs. The X keeps the
+  // cursor in the field when pressed, so it is there to be clicked.
+  .ui-text-input:not(:focus-within)
+    > .clear
+      display: none
+
+    &.clearable input
+      padding-right: 16px
 
 // Text area
 .ui-text-area
