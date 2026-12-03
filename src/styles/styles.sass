@@ -2981,6 +2981,10 @@ img.ui-image-reveal
   position: fixed
   // Above every popover and card: nothing is meant to sit over a hint.
   z-index: 1300
+  // One left open on the page (a search's missing fields) is the page's:
+  // under the side nav's overlay (998), drawers, modals and menus.
+  &.on-page
+    z-index: 997
   width: max-content
   padding: 4px
   // The border tokens, so an agency's brand tints it like every card and
