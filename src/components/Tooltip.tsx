@@ -23,6 +23,14 @@ interface TooltipBubbleProps {
   fit?: boolean;
   id?: string;
   label: React.ReactNode;
+  /**
+   * "page" for a bubble that stays open on the page while the person does
+   * something else (a search's missing fields): it sits over the page but
+   * under the app's navigation, drawers, modals and menus, which open over
+   * it. Only for a bubble on the page itself, never in a modal or drawer.
+   * By default it is above everything, as a hint.
+   */
+  layer?: "page";
   /** "alert" for a bubble that says something went wrong, read out at once. */
   role?: "alert" | "tooltip";
 }
@@ -52,6 +60,7 @@ export function TooltipBubble({
   fit,
   id,
   label,
+  layer,
   role = "tooltip",
 }: TooltipBubbleProps) {
   const [position, setPosition] = useState<{
@@ -117,7 +126,12 @@ export function TooltipBubble({
 
   return createPortal(
     <div
-      className={["ui-tooltip-bubble", "t-xxs", className]
+      className={[
+        "ui-tooltip-bubble",
+        "t-xxs",
+        layer === "page" ? "on-page" : undefined,
+        className,
+      ]
         .filter(Boolean)
         .join(" ")}
       data-side={position?.side}
