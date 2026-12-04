@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
 import AgencyMark from "./AgencyMark";
@@ -39,6 +39,11 @@ export interface SignInCardProps {
   onResend: () => void;
   /** Continue on the contact step, Sign in on the code step. */
   onSubmit: () => void;
+  /**
+   * The brand photo around the card on a desktop (an agency's own photo
+   * takes its place). The apps serve it at `/images/login/bg.png`.
+   */
+  photoSrc?: string;
   step: SignInStep;
   /** The drawn wordmark a phone shows in the upper half of the screen. */
   wordmarkSrc: string;
@@ -49,6 +54,14 @@ export const SIGN_IN_CODE_LENGTH = 6;
 
 const TERMS_URL = "https://nicer.travel/terms.pdf";
 const CODE_INPUT_ID = "code-input";
+const DEFAULT_PHOTO = "/images/login/bg.png";
+
+/** Where the screen is the native app's, with no photo (the styles' query). */
+const PHONE = "(max-width: 768px)";
+const isPhoneScreen = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia(PHONE).matches;
 
 /**
  * Sign-in for the apps Nicer's own people use (portal and Octopus): the card
@@ -72,10 +85,30 @@ export default function SignInCard({
   onPhone,
   onResend,
   onSubmit,
+  photoSrc = DEFAULT_PHOTO,
   step,
   wordmarkSrc,
 }: SignInCardProps) {
   const onCodeStep = step === "code";
+
+  // The photo is fetched only where it shows: a phone has none.
+  const [phoneScreen, setPhoneScreen] = useState(isPhoneScreen);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") {
+      return;
+    }
+    const query = window.matchMedia(PHONE);
+    const change = () => setPhoneScreen(query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+
+  // The photo and the mark show once they have loaded, each in a box of its
+  // own size: on a first visit nothing paints half-drawn and the form never
+  // moves. A new image (another theme, an agency's) starts over.
+  const photo = agency?.photoUrl ?? photoSrc;
+  const [loadedPhoto, setLoadedPhoto] = useState<string>();
+  const [loadedLogo, setLoadedLogo] = useState<string>();
 
   useEffect(() => {
     if (onCodeStep) {
@@ -97,14 +130,17 @@ export default function SignInCard({
         onSubmit();
       }}
     >
-      <div
-        className="frame"
-        style={
-          agency?.photoUrl
-            ? { backgroundImage: `url(${JSON.stringify(agency.photoUrl)})` }
-            : undefined
-        }
-      >
+      <div className="frame">
+        {phoneScreen ? null : (
+          <img
+            alt=""
+            className={loadedPhoto === photo ? "photo shown" : "photo"}
+            decoding="async"
+            fetchPriority="high"
+            onLoad={() => setLoadedPhoto(photo)}
+            src={photo}
+          />
+        )}
         <div className={onCodeStep ? "card code-step" : "card"}>
           {corner ? <div className="corner t-xxs">{corner}</div> : null}
 
@@ -117,7 +153,14 @@ export default function SignInCard({
               />
             </span>
           ) : (
-            <img alt="Nicer" className="logo" src={logoSrc} />
+            <img
+              alt="Nicer"
+              className={loadedLogo === logoSrc ? "logo shown" : "logo"}
+              height={66}
+              onLoad={() => setLoadedLogo(logoSrc)}
+              src={logoSrc}
+              width={66}
+            />
           )}
           <h1 className="t-m">Welcome to {agency ? agency.name : "nicer"}.</h1>
 

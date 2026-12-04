@@ -36,8 +36,12 @@ Run `vp toolchain` to show versions and relationships in the active Vite+ releas
 ## Review Checklist
 
 - [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
+- [ ] Run `vp check` for static validation. Run `vp test` only on an explicit human request.
 - [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
 - [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
 
 <!--VITE PLUS END-->
+
+## Shared skills
+
+For Vite+ tooling or library packaging, read `../skills/vite-plus/SKILL.md` from the workspace checkout. If the sibling checkout is missing, run `gh repo clone nicertravel/skills` from the workspace parent directory.
