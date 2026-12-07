@@ -933,6 +933,9 @@ img.ui-image-reveal
   max-height: 256px
   border-radius: 8px
   overflow-y: scroll
+  // Scrolled to its end, the page or the modal under it stays put: the
+  // list would move with its anchor.
+  overscroll-behavior: contain
   border: 1px solid var(--borderHard)
   padding: 7px
   background: var(--bgPrimary)
@@ -1285,6 +1288,10 @@ img.ui-image-reveal
         text-decoration: underline
         text-underline-offset: 3px
         cursor: pointer
+
+    // Under the links, with room between them and the widget.
+    .captcha
+      margin-top: 24px
 
     .terms
       margin: auto 0 24px
@@ -2152,12 +2159,14 @@ img.ui-image-reveal
       flex-shrink: 0
       margin-top: 4px
 
+  // No `min-height: 0`: a long form would shrink under its fields and run
+  // over the button, while a part that scrolls by itself still shrinks.
   > div
     flex-grow: 1
-    min-height: 0
     padding: 0 8px
 
   > .ui-button
+    flex-shrink: 0
     width: 100%
 
   // Phone-sized: the fixed 400px box overflowed a 375px screen and sat flush
