@@ -2155,12 +2155,14 @@ img.ui-image-reveal
       flex-shrink: 0
       margin-top: 4px
 
+  // No `min-height: 0`: a long form would shrink under its fields and run
+  // over the button, while a part that scrolls by itself still shrinks.
   > div
     flex-grow: 1
-    min-height: 0
     padding: 0 8px
 
   > .ui-button
+    flex-shrink: 0
     width: 100%
 
   // Phone-sized: the fixed 400px box overflowed a 375px screen and sat flush
