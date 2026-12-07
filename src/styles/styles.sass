@@ -933,6 +933,9 @@ img.ui-image-reveal
   max-height: 256px
   border-radius: 8px
   overflow-y: scroll
+  // Scrolled to its end, the page or the modal under it stays put: the
+  // list would move with its anchor.
+  overscroll-behavior: contain
   border: 1px solid var(--borderHard)
   padding: 7px
   background: var(--bgPrimary)

@@ -18,6 +18,43 @@ const MIN_LIST_HEIGHT = 160;
 const FLIP_MARGIN = 40;
 
 /**
+ * A modal or a drawer (`DetailDrawer`): a form, its fields over the one that
+ * opens a list, so the list opens under it.
+ */
+const FORM_PANEL = ".ui-modal, #segment-detail";
+
+/**
+ * Scrolls the first box around the anchor that scrolls, by up to `wanted`
+ * and never past the anchor's top, to make room under the anchor for its
+ * list. How much it scrolls.
+ */
+const scrollForRoom = (
+  rect: DOMRect,
+  clippers: readonly HTMLElement[],
+  wanted: number
+): number => {
+  const box = clippers.find((clipper) => {
+    const { overflowY } = getComputedStyle(clipper);
+    return (
+      (overflowY === "auto" || overflowY === "scroll") &&
+      clipper.scrollHeight > clipper.clientHeight
+    );
+  });
+  if (!box) {
+    return 0;
+  }
+  const spare = box.scrollHeight - box.clientHeight - box.scrollTop;
+  const headroom = rect.top - box.getBoundingClientRect().top - SCREEN_MARGIN;
+  const by = Math.floor(Math.min(wanted, spare, headroom));
+  if (by <= 0) {
+    return 0;
+  }
+  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  box.scrollBy({ behavior: still ? "auto" : "smooth", top: by });
+  return by;
+};
+
+/**
  * The list comes out of its anchor, opening or moving to its other side: a
  * short fade and slide from the anchor's edge, so a list that changes side
  * while the page scrolls doesn't jump there. Still for reduced motion.
@@ -176,9 +213,12 @@ export default function Dropdown<T>({
 
     let frameId: number;
     // Which side of the anchor the list is on. A search narrowing the rows
-    // never moves it; scrolling that leaves it too little room does.
+    // never moves it; outside a form, scrolling that leaves it too little
+    // room does.
     let over: boolean | undefined;
     let seen = false;
+    // A modal or a drawer: its fields are over the one that opened the list.
+    const inForm = Boolean(anchorEl.current.closest(FORM_PANEL));
     // The boxes that can scroll or clip the anchor out of sight (a modal's
     // body, a drawer, a table), found once: they don't change while open.
     const clippers: HTMLElement[] = [];
@@ -192,6 +232,34 @@ export default function Dropdown<T>({
         clippers.push(box);
       }
     }
+    // The height its styles let it reach and its borders, read while no
+    // height of its own overrides them, and again when the screen resizes
+    // (its styles' height is part of the screen's) or its classes change
+    // (a list that gets sections grows). Its height is never cleared to be
+    // measured on every frame: the rows scrolled would go back to the top.
+    let styledMax = Number.POSITIVE_INFINITY;
+    let borders = 0;
+    let ownMax = "";
+    let measuredClasses = "";
+    const measure = () => {
+      const list = listRef.current;
+      if (!list) {
+        return;
+      }
+      measuredClasses = list.className;
+      const scrolled = list.scrollTop;
+      list.style.maxHeight = "";
+      const style = getComputedStyle(list);
+      styledMax =
+        Number.parseFloat(style.maxHeight) || Number.POSITIVE_INFINITY;
+      borders =
+        Number.parseFloat(style.borderTopWidth) +
+        Number.parseFloat(style.borderBottomWidth);
+      list.style.maxHeight = ownMax;
+      list.scrollTop = scrolled;
+    };
+    measure();
+    window.addEventListener("resize", measure);
 
     const track = () => {
       if (anchorEl.current && listRef.current) {
@@ -226,13 +294,25 @@ export default function Dropdown<T>({
         // side of the anchor, never below a few rows.
         const below = window.innerHeight - r.bottom - SCREEN_MARGIN;
         const above = r.top - SCREEN_MARGIN;
-        list.style.maxHeight = "";
-        const height = list.offsetHeight;
+        if (list.className !== measuredClasses) {
+          measure();
+        }
+        // Its rows' whole height, as far as its styles let it grow.
+        const height = Math.min(list.scrollHeight + borders, styledMax);
         if (over === undefined) {
           // Under the anchor, unless it doesn't fit there and the screen
-          // has more room over it.
-          over = height > below && above > below;
-        } else if (over ? height > above : height > below) {
+          // has more room over it. In a form it stays under: over it, it
+          // would cover the fields above. The form scrolls its anchor up
+          // for the room it can, and only a list left without even a few
+          // rows' room under it goes over.
+          if (inForm) {
+            const made =
+              height > below ? scrollForRoom(r, clippers, height - below) : 0;
+            over = below + made < MIN_LIST_HEIGHT && above > below;
+          } else {
+            over = height > below && above > below;
+          }
+        } else if (!inForm && (over ? height > above : height > below)) {
           // Scrolled until its side is too small: it moves to the other
           // side once that one has clearly more room.
           const [here, there] = over ? [above, below] : [below, above];
@@ -241,8 +321,11 @@ export default function Dropdown<T>({
           }
         }
         const room = over ? above : below;
-        if (height > room) {
-          list.style.maxHeight = `${Math.max(room, MIN_LIST_HEIGHT)}px`;
+        const max = height > room ? `${Math.max(room, MIN_LIST_HEIGHT)}px` : "";
+        // Set only when it changes, so the rows keep where they're scrolled.
+        if (max !== ownMax) {
+          ownMax = max;
+          list.style.maxHeight = max;
         }
         // Over it, its bottom on the anchor's top: a search narrowing the
         // rows shortens it upward and the search, last, stays in place.
@@ -259,7 +342,10 @@ export default function Dropdown<T>({
     // Placed before the first paint, so it never shows where it isn't.
     track();
 
-    return () => cancelAnimationFrame(frameId);
+    return () => {
+      cancelAnimationFrame(frameId);
+      window.removeEventListener("resize", measure);
+    };
   }, [alignEnd, visible, anchorEl, setVisible]);
 
   useEffect(() => {

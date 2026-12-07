@@ -101,6 +101,8 @@ export default function PhoneInput({
   // Layout
   const buttonRef = useRef<HTMLButtonElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // The whole field: the dial codes open under it, as wide as it.
+  const fieldRef = useRef<HTMLDivElement>(null);
 
   // The number starts after the dial code, measured whenever it changes
   // size: a field mounted hidden (a closed tab) measures once it shows.
@@ -145,6 +147,7 @@ export default function PhoneInput({
     <div
       className={label ? "ui-phone-input labelled" : "ui-phone-input"}
       id={id}
+      ref={fieldRef}
       // Moving between the number and the dial code stays inside the field.
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
@@ -163,6 +166,9 @@ export default function PhoneInput({
         maxLength={14}
         name={name}
         onChange={handleChange}
+        // Typing the number closes the dial codes: their typing would jump
+        // in the list.
+        onFocus={() => setDropdownShown(false)}
         onInput={handleInput}
         placeholder={placeholder}
         readOnly={readOnly}
@@ -183,6 +189,9 @@ export default function PhoneInput({
       </button>
 
       <Dropdown
+        // Out of the field's box, so a modal doesn't cut it, and fitted to
+        // the screen as a select's list.
+        anchorEl={fieldRef}
         onSelect={(value) => {
           if (value) {
             setDialCodeAndClose(value);
