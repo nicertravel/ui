@@ -19,7 +19,7 @@ export interface SignInCardProps {
   agency?: { logoUrl?: string; name: string; photoUrl?: string };
   /** A code is being asked for or checked: the button waits. */
   busy?: boolean;
-  /** The CAPTCHA widget the host's sign-in renders under the fields. */
+  /** The CAPTCHA widget the host's sign-in renders, under the links. */
   captcha?: ReactNode;
   /** More links of the code step, after Resend code: another channel. */
   codeLinks?: ReactNode;
@@ -202,8 +202,6 @@ export default function SignInCard({
             )}
           </div>
 
-          {captcha}
-
           <div className="links">
             {onCodeStep ? (
               <>
@@ -229,6 +227,10 @@ export default function SignInCard({
               </button>
             )}
           </div>
+
+          {/* Under the links, apart from them: the field and the link to
+              the other method read together. */}
+          {captcha ? <div className="captcha">{captcha}</div> : null}
 
           <p className="t-xxxs terms">
             {/* One inline run: on a phone the paragraph is a flex box, and
