@@ -49,11 +49,62 @@ let sensitiveSurface = false;
  *   longer exists; `recoverStaleAssets` reloads it.
  * - react-dnd's "Cannot call hover while not dragging.": the HTML5 backend
  *   delivers one last hover after a drop ends. Nothing is lost.
+ * - A request the network never answered ("Failed to fetch", Firefox's
+ *   "NetworkError when attempting to fetch resource.", Safari's "Load
+ *   failed"): a laptop waking up, a dropped connection, a tab from an older
+ *   release calling a route that no longer exists. The http plugin still
+ *   records each one as an http event with its URL, so an API or CORS outage
+ *   stays visible in RUM and in the API's own alarms; only the duplicate
+ *   error, which emailed the team for every blip, goes.
+ * - An answer the screen expects and shows: 401 (the session ended, the
+ *   person signs in again) and 409 (someone else changed the trip first).
+ * - What a person typed or let expire: a wrong password, a refresh token
+ *   Cognito no longer honors, an OAuth consent request that expired.
  * `recordError` runs the same filter, so a query cancelled on unmount stays
  * out too.
- * A 65 s fetch timeout (`TimeoutError`) and a "Failed to fetch" stay
- * reported: those are the API or CORS, and someone has to look.
+ * A 65 s fetch timeout (`TimeoutError`) and every 5XX stay reported.
  */
+/** What `fetch` rejects with when no answer arrived, per browser. */
+const NETWORK_FAILURES = new Set([
+  "Failed to fetch",
+  "NetworkError when attempting to fetch resource.",
+  "Load failed",
+  "A network error has occurred.",
+  "signal is aborted without reason",
+]);
+
+/** Answers the screens handle: the session ended; the trip changed first. */
+const EXPECTED_STATUSES = new Set([401, 409]);
+
+/**
+ * Messages of answers a person causes and the screen explains: Cognito's
+ * wrong password and dead refresh token, the API's 401 and 409 texts (for a
+ * client that throws them without a status), and an expired OAuth consent.
+ */
+const EXPECTED_MESSAGES = [
+  "Incorrect username or password.",
+  "Invalid session for the user.",
+  "Refresh Token has expired",
+  "Unauthorized",
+  "The caller token is invalid",
+  "The trip changed. Read its latest revision",
+  "There is no such authorization request",
+];
+
+/** The HTTP status an API error carries: `statusCode` (portal) or `status`. */
+const statusOf = (thrown: unknown): number | undefined => {
+  if (!thrown || typeof thrown !== "object") {
+    return undefined;
+  }
+  const status =
+    "statusCode" in thrown
+      ? thrown.statusCode
+      : "status" in thrown
+        ? thrown.status
+        : undefined;
+  return typeof status === "number" ? status : undefined;
+};
+
 export const isTelemetryNoise = (
   event: Pick<ErrorEvent, "error"> | ErrorEvent | PromiseRejectionEvent
 ): boolean => {
@@ -75,6 +126,10 @@ export const isTelemetryNoise = (
       : "";
   return (
     name === "AbortError" ||
+    name === "NotAuthorizedException" ||
+    EXPECTED_STATUSES.has(statusOf(thrown) ?? 0) ||
+    NETWORK_FAILURES.has(message) ||
+    EXPECTED_MESSAGES.some((expected) => message.startsWith(expected)) ||
     message.startsWith("ResizeObserver loop") ||
     message === "Cannot call hover while not dragging." ||
     (message === "Script error." && !thrown) ||
