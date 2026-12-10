@@ -145,6 +145,82 @@ export const initRum = (
   } catch {
     // Telemetry must never take the app down.
   }
+  if (client && sensitiveSurface) {
+    watchSensitiveSurface();
+  }
+};
+
+/**
+ * A payment-surface error without anything a person typed or an API sent: the
+ * error's name and the code locations it passed through, query strings and
+ * hashes removed. The message, cause and response never leave the browser.
+ */
+const sanitizedError = (error: unknown): Error => {
+  const name =
+    error && typeof error === "object" && "name" in error
+      ? String(error.name)
+          .replace(/[^A-Za-z]/gu, "")
+          .slice(0, 40)
+      : "";
+  const stack =
+    error && typeof error === "object" && "stack" in error
+      ? String(error.stack ?? "")
+      : "";
+  const frames = [
+    ...stack.matchAll(
+      /(https?:\/\/[^\s()?#]+\.m?js)(?:[?#][^\s():]*)?:(\d+):(\d+)/gu
+    ),
+  ]
+    .slice(0, 8)
+    .map(([, url, line, column]) => `${url}:${line}:${column}`);
+  const sanitized = new Error(
+    `Application operation failed${name ? ` (${name})` : ""}`
+  );
+  sanitized.name = name || "Error";
+  sanitized.stack = [
+    `${sanitized.name}: ${sanitized.message}`,
+    ...frames.map((frame) => `    at ${frame}`),
+  ].join("\n");
+  return sanitized;
+};
+
+/** Ids in a payment page path, so a page view names the route, not the order. */
+const redactedPath = (pathname: string): string =>
+  pathname
+    .split("/")
+    .map((segment) =>
+      /^[A-Z]{2,4}[0-9A-Z]{20,}$/u.test(segment) || /\d{4,}/u.test(segment)
+        ? ":id"
+        : segment
+    )
+    .join("/");
+
+/**
+ * Payment surfaces turn off the automatic error plugin (it records messages),
+ * so an error nothing caught, the kind that leaves a blank page, is recorded
+ * here, sanitized, and every route change is a page view with its ids removed.
+ */
+const watchSensitiveSurface = (): void => {
+  window.addEventListener("error", (event) => {
+    if (!isTelemetryNoise(event)) {
+      recordError(event.error ?? new Error("Uncaught script error"));
+    }
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    if (!isTelemetryNoise(event)) {
+      recordError(event.reason);
+    }
+  });
+  const recordPage = (): void => {
+    try {
+      client?.recordPageView(redactedPath(window.location.pathname));
+    } catch {
+      // Telemetry must never take the app down.
+    }
+  };
+  recordPage();
+  document.addEventListener("astro:page-load", recordPage);
+  window.addEventListener("popstate", recordPage);
 };
 
 export const recordError = (error: unknown): void => {
@@ -153,8 +229,9 @@ export const recordError = (error: unknown): void => {
       return;
     }
     if (sensitiveSurface) {
-      // Do not forward the original message, stack, cause, response or input.
-      client?.recordError(new Error("Application operation failed"));
+      // Only the error's name and code locations: never its message, cause,
+      // response or input.
+      client?.recordError(sanitizedError(error));
     } else {
       client?.recordError(error);
     }
