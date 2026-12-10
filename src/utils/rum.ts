@@ -49,11 +49,62 @@ let sensitiveSurface = false;
  *   longer exists; `recoverStaleAssets` reloads it.
  * - react-dnd's "Cannot call hover while not dragging.": the HTML5 backend
  *   delivers one last hover after a drop ends. Nothing is lost.
+ * - A request the network never answered ("Failed to fetch", Firefox's
+ *   "NetworkError when attempting to fetch resource.", Safari's "Load
+ *   failed"): a laptop waking up, a dropped connection, a tab from an older
+ *   release calling a route that no longer exists. The http plugin still
+ *   records each one as an http event with its URL, so an API or CORS outage
+ *   stays visible in RUM and in the API's own alarms; only the duplicate
+ *   error, which emailed the team for every blip, goes.
+ * - An answer the screen expects and shows: 401 (the session ended, the
+ *   person signs in again) and 409 (someone else changed the trip first).
+ * - What a person typed or let expire: a wrong password, a refresh token
+ *   Cognito no longer honors, an OAuth consent request that expired.
  * `recordError` runs the same filter, so a query cancelled on unmount stays
  * out too.
- * A 65 s fetch timeout (`TimeoutError`) and a "Failed to fetch" stay
- * reported: those are the API or CORS, and someone has to look.
+ * A 65 s fetch timeout (`TimeoutError`) and every 5XX stay reported.
  */
+/** What `fetch` rejects with when no answer arrived, per browser. */
+const NETWORK_FAILURES = new Set([
+  "Failed to fetch",
+  "NetworkError when attempting to fetch resource.",
+  "Load failed",
+  "A network error has occurred.",
+  "signal is aborted without reason",
+]);
+
+/** Answers the screens handle: the session ended; the trip changed first. */
+const EXPECTED_STATUSES = new Set([401, 409]);
+
+/**
+ * Messages of answers a person causes and the screen explains: Cognito's
+ * wrong password and dead refresh token, the API's 401 and 409 texts (for a
+ * client that throws them without a status), and an expired OAuth consent.
+ */
+const EXPECTED_MESSAGES = [
+  "Incorrect username or password.",
+  "Invalid session for the user.",
+  "Refresh Token has expired",
+  "Unauthorized",
+  "The caller token is invalid",
+  "The trip changed. Read its latest revision",
+  "There is no such authorization request",
+];
+
+/** The HTTP status an API error carries: `statusCode` (portal) or `status`. */
+const statusOf = (thrown: unknown): number | undefined => {
+  if (!thrown || typeof thrown !== "object") {
+    return undefined;
+  }
+  const status =
+    "statusCode" in thrown
+      ? thrown.statusCode
+      : "status" in thrown
+        ? thrown.status
+        : undefined;
+  return typeof status === "number" ? status : undefined;
+};
+
 export const isTelemetryNoise = (
   event: Pick<ErrorEvent, "error"> | ErrorEvent | PromiseRejectionEvent
 ): boolean => {
@@ -75,6 +126,10 @@ export const isTelemetryNoise = (
       : "";
   return (
     name === "AbortError" ||
+    name === "NotAuthorizedException" ||
+    EXPECTED_STATUSES.has(statusOf(thrown) ?? 0) ||
+    NETWORK_FAILURES.has(message) ||
+    EXPECTED_MESSAGES.some((expected) => message.startsWith(expected)) ||
     message.startsWith("ResizeObserver loop") ||
     message === "Cannot call hover while not dragging." ||
     (message === "Script error." && !thrown) ||
@@ -145,6 +200,82 @@ export const initRum = (
   } catch {
     // Telemetry must never take the app down.
   }
+  if (client && sensitiveSurface) {
+    watchSensitiveSurface();
+  }
+};
+
+/**
+ * A payment-surface error without anything a person typed or an API sent: the
+ * error's name and the code locations it passed through, query strings and
+ * hashes removed. The message, cause and response never leave the browser.
+ */
+const sanitizedError = (error: unknown): Error => {
+  const name =
+    error && typeof error === "object" && "name" in error
+      ? String(error.name)
+          .replace(/[^A-Za-z]/gu, "")
+          .slice(0, 40)
+      : "";
+  const stack =
+    error && typeof error === "object" && "stack" in error
+      ? String(error.stack ?? "")
+      : "";
+  const frames = [
+    ...stack.matchAll(
+      /(https?:\/\/[^\s()?#]+\.m?js)(?:[?#][^\s():]*)?:(\d+):(\d+)/gu
+    ),
+  ]
+    .slice(0, 8)
+    .map(([, url, line, column]) => `${url}:${line}:${column}`);
+  const sanitized = new Error(
+    `Application operation failed${name ? ` (${name})` : ""}`
+  );
+  sanitized.name = name || "Error";
+  sanitized.stack = [
+    `${sanitized.name}: ${sanitized.message}`,
+    ...frames.map((frame) => `    at ${frame}`),
+  ].join("\n");
+  return sanitized;
+};
+
+/** Ids in a payment page path, so a page view names the route, not the order. */
+const redactedPath = (pathname: string): string =>
+  pathname
+    .split("/")
+    .map((segment) =>
+      /^[A-Z]{2,4}[0-9A-Z]{20,}$/u.test(segment) || /\d{4,}/u.test(segment)
+        ? ":id"
+        : segment
+    )
+    .join("/");
+
+/**
+ * Payment surfaces turn off the automatic error plugin (it records messages),
+ * so an error nothing caught, the kind that leaves a blank page, is recorded
+ * here, sanitized, and every route change is a page view with its ids removed.
+ */
+const watchSensitiveSurface = (): void => {
+  window.addEventListener("error", (event) => {
+    if (!isTelemetryNoise(event)) {
+      recordError(event.error ?? new Error("Uncaught script error"));
+    }
+  });
+  window.addEventListener("unhandledrejection", (event) => {
+    if (!isTelemetryNoise(event)) {
+      recordError(event.reason);
+    }
+  });
+  const recordPage = (): void => {
+    try {
+      client?.recordPageView(redactedPath(window.location.pathname));
+    } catch {
+      // Telemetry must never take the app down.
+    }
+  };
+  recordPage();
+  document.addEventListener("astro:page-load", recordPage);
+  window.addEventListener("popstate", recordPage);
 };
 
 export const recordError = (error: unknown): void => {
@@ -153,8 +284,9 @@ export const recordError = (error: unknown): void => {
       return;
     }
     if (sensitiveSurface) {
-      // Do not forward the original message, stack, cause, response or input.
-      client?.recordError(new Error("Application operation failed"));
+      // Only the error's name and code locations: never its message, cause,
+      // response or input.
+      client?.recordError(sanitizedError(error));
     } else {
       client?.recordError(error);
     }
