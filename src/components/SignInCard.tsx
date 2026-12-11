@@ -45,7 +45,8 @@ export interface SignInCardProps {
    */
   photoSrc?: string;
   step: SignInStep;
-  /** The drawn wordmark a phone shows in the upper half of the screen. */
+  /** The drawn wordmark. A phone now shows the desktop card instead; kept so
+   *  hosts that pass it keep compiling. */
   wordmarkSrc: string;
 }
 
