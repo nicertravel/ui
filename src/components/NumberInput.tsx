@@ -58,9 +58,11 @@ export default function NumberInput({
   const generatedId = useId();
   const inputId = label ? `${id ?? generatedId}-input` : undefined;
   const decimals = decimalsOf(step);
+
   const [typed, setValue] = useState<number | string>(
     optional ? (defaultValue ?? "") : defaultValue || minValue
   );
+
   const value = held ?? typed;
   const empty = value === "";
   const round = (number: number) => Number(number.toFixed(decimals));
@@ -70,14 +72,17 @@ export default function NumberInput({
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const raw = e.target.value;
     let next: number | string;
+
     if (decimals > 0) {
       const [whole = "", ...rest] = raw
         .replace(",", ".")
         .replace(/[^0-9.]/g, "")
         .split(".");
+
       next = rest.length > 0 ? `${whole}.${rest.join("")}` : whole;
     } else {
       next = raw ? Number.parseInt(raw.replace(/[^0-9]/g, ""), 10) : "";
+
       if (Number.isNaN(next)) {
         next = "";
       }
@@ -95,16 +100,20 @@ export default function NumberInput({
     if (optional && empty) {
       return;
     }
+
     const typed = Number(value);
+
     const settled = round(
       Math.min(
         maxValue,
         Math.max(minValue, Number.isFinite(typed) ? typed : minValue)
       )
     );
+
     if (settled !== typed || value !== settled) {
       onChange?.(settled);
     }
+
     setValue(settled);
   }
 
@@ -145,6 +154,7 @@ export default function NumberInput({
           if (number === null) {
             return;
           }
+
           if (optional && number <= minValue) {
             onChange?.("");
             setValue("");

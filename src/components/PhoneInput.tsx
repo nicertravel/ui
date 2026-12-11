@@ -62,6 +62,7 @@ export default function PhoneInput({
     if (selectedDialCode.current) {
       return;
     }
+
     fetch("https://ipinfo.io/?token=84ffb9dd7cb5ff")
       .then((response) => response.json())
       .catch(() => {
@@ -74,6 +75,7 @@ export default function PhoneInput({
           !inputRef.current?.value
         ) {
           const country = dialCodes.find((item) => item.code === data.country);
+
           if (country) {
             setDialCode(country.dial_code);
           }
@@ -109,17 +111,21 @@ export default function PhoneInput({
   useEffect(() => {
     const input = inputRef.current;
     const button = buttonRef.current;
+
     if (!(input && button)) {
       return undefined;
     }
+
     const fit = () => {
       if (button.offsetWidth > 0) {
         input.style.paddingLeft = `${button.offsetWidth + 16}px`;
       }
     };
+
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(button);
+
     return () => observer.disconnect();
   }, [dialCode]);
 

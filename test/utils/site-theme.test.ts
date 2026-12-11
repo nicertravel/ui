@@ -11,8 +11,10 @@ import {
 
 const LORA =
   "https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap";
+
 const DM_SANS =
   "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap";
+
 const FAVICON = "https://media.dev.nicer.travel/companies/itk/favicon.png";
 
 const rootStyle = () => document.body.style;
@@ -20,6 +22,7 @@ const rootStyle = () => document.body.style;
 /** A tag already in the head, the way the page renderer or index.html wrote it. */
 const inHead = <T extends HTMLElement>(tag: T): T => {
   document.head.append(tag);
+
   return tag;
 };
 

@@ -53,9 +53,11 @@ const telemetry = (name: string) => {
   const config = rum.config.mock.lastCall?.[0] as
     | { telemetries: Telemetry[] }
     | undefined;
+
   const entry = config?.telemetries.find(
     (item) => (Array.isArray(item) ? item[0] : item) === name
   );
+
   return Array.isArray(entry) ? entry[1] : entry;
 };
 
@@ -143,6 +145,7 @@ it.each(["http://localhost:5173/", "http://127.0.0.1:4173/"])(
     const { jsdom } = globalThis as typeof globalThis & {
       jsdom: { reconfigure: (settings: { url: string }) => void };
     };
+
     jsdom.reconfigure({ url });
     onTestFinished(() =>
       jsdom.reconfigure({ url: "https://booking.dev.nicer.travel/" })
@@ -170,9 +173,11 @@ it("starts the app's monitor under its own alias, with the errors that matter", 
     releaseId: "release-1",
     signing: false,
   });
+
   const { ignore } = telemetry("errors") as {
     ignore: (event: Pick<ErrorEvent, "error">) => boolean;
   };
+
   expect(ignore({ error: aborted() })).toBe(true);
   expect(telemetry("performance")).toBe("performance");
 });
@@ -187,10 +192,13 @@ it("traces every request but sends the trace header to the Nicer API only", asyn
     recordAllRequests: boolean;
     urlsToInclude?: RegExp[];
   };
+
   expect(http.recordAllRequests).toBe(true);
   expect(http.urlsToInclude).toBeUndefined();
+
   const traced = (url: string) =>
     http.addXRayTraceIdHeader.some((pattern) => pattern.test(url));
+
   expect(
     [
       "https://api.nicer.travel/booking/hotels",
@@ -266,9 +274,11 @@ it("gives the portal every telemetry through one sanitized transport, never a be
     sessionEventLimit: 10_000,
     useBeacon: false,
   });
+
   for (const name of ["errors", "performance", "http"]) {
     expect(telemetry(name), name).toBeDefined();
   }
+
   const { urlsToInclude } = telemetry("http") as { urlsToInclude: RegExp[] };
   expect(
     urlsToInclude.some((pattern) =>

@@ -7,6 +7,7 @@ const ROOMS = [
   { label: "2 rooms", value: "2" },
   { label: "3 rooms", value: "3" },
 ];
+
 const CITIES = [
   { label: "Lisbon", value: "LIS" },
   { label: "Lima", value: "LIM" },

@@ -35,20 +35,24 @@ export const arrangementFrom = <Id extends string>(
   if (typeof saved !== "object" || saved === null) {
     return defaultArrangement(all);
   }
+
   const known = (list: unknown): Id[] =>
     Array.isArray(list)
       ? [...new Set(list)].filter((column): column is Id =>
           all.includes(column as Id)
         )
       : [];
+
   const { columns, hidden } = saved as Record<string, unknown>;
   const order = known(columns);
+
   for (const [index, column] of all.entries()) {
     if (!order.includes(column)) {
       const before = all[index - 1];
       order.splice(before ? order.indexOf(before) + 1 : 0, 0, column);
     }
   }
+
   return { columns: order, hidden: known(hidden) };
 };
 
@@ -59,6 +63,7 @@ export const loadArrangement = <Id extends string>(
 ): Arrangement<Id> => {
   try {
     const raw = window.localStorage.getItem(key);
+
     return arrangementFrom(raw ? JSON.parse(raw) : null, all);
   } catch {
     return defaultArrangement(all);
@@ -86,12 +91,15 @@ export const withShownOrder = <Id extends string>(
   next: readonly Id[]
 ): Id[] => {
   let at = 0;
+
   return order.map((key) => {
     if (!shown.includes(key)) {
       return key;
     }
+
     const placed = next[at] ?? key;
     at += 1;
+
     return placed;
   });
 };

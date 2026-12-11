@@ -18,6 +18,7 @@ export function render(ui: ReactElement) {
   const root = createRoot(container);
   act(() => root.render(ui));
   let mounted = true;
+
   const unmount = () => {
     if (mounted) {
       mounted = false;
@@ -25,7 +26,9 @@ export function render(ui: ReactElement) {
       container.remove();
     }
   };
+
   onTestFinished(unmount);
+
   return {
     rerender: (next: ReactElement) => act(() => root.render(next)),
     unmount,
@@ -66,9 +69,11 @@ export function queryByRole(
   name?: string | RegExp
 ): HTMLElement | null {
   const found = queryAllByRole(role, name);
+
   if (found.length > 1) {
     throw new Error(`${found.length} ${role} elements named ${String(name)}`);
   }
+
   return found[0] ?? null;
 }
 
@@ -77,9 +82,11 @@ export function getByRole(
   name?: string | RegExp
 ): HTMLElement {
   const found = queryByRole(role, name);
+
   if (!found) {
     throw new Error(`No ${role} named ${String(name)}`);
   }
+
   return found;
 }
 
@@ -96,9 +103,11 @@ export function queryAllByText(text: string | RegExp): HTMLElement[] {
 
 export function getByText(text: string | RegExp): HTMLElement {
   const [found, ...more] = queryAllByText(text);
+
   if (!found || more.length > 0) {
     throw new Error(`${more.length + (found ? 1 : 0)} elements read ${text}`);
   }
+
   return found;
 }
 
@@ -106,9 +115,11 @@ export function getByPlaceholderText(text: string): HTMLInputElement {
   const found = document.body.querySelector<HTMLInputElement>(
     `[placeholder="${text}"]`
   );
+
   if (!found) {
     throw new Error(`No field with placeholder ${text}`);
   }
+
   return found;
 }
 
@@ -123,6 +134,7 @@ export function change(input: HTMLInputElement, value: string) {
     HTMLInputElement.prototype,
     "value"
   )?.set;
+
   act(() => {
     setValue?.call(input, value);
     input.dispatchEvent(new Event("input", { bubbles: true }));

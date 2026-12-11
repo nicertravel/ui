@@ -69,23 +69,28 @@ export default function RoomGroupCard<
   viewer,
 }: RoomGroupCardProps<P, R>) {
   const firstRoom = rates[0].room;
+
   const sharedDescription = rates.every(
     ({ room }) => room.description === firstRoom.description
   )
     ? firstRoom.description
     : null;
+
   const lowestPrice = Math.min(
     ...rates.map(
       (r) => (r.product.convertedRate ?? r.product.rate)?.finalPrice || 0
     )
   );
+
   const currency = (rates[0].product.convertedRate ?? rates[0].product.rate)
     ?.currency;
+
   const priced = rates.some(
     (r) =>
       typeof (r.product.convertedRate ?? r.product.rate)?.finalPrice ===
       "number"
   );
+
   // Whichever the provider sends — Sabre names the beds, Smith the guests.
   const guests = firstRoom.occupancy?.maxOccupancy;
   const beds = bedLabels(firstRoom.bedTypes);

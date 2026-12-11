@@ -43,17 +43,21 @@ const systemTheme = (): ThemeName =>
  */
 export const savedTheme = (followSystem = false): ThemeName => {
   const saved = localStorage.getItem(STORAGE_KEY);
+
   if (saved === "dark" || saved === "light") {
     return saved;
   }
+
   return followSystem ? systemTheme() : "light";
 };
 
 const syncMetaThemeColor = () => {
   const meta = document.querySelector('meta[name="theme-color"]');
+
   const background = getComputedStyle(document.body).getPropertyValue(
     "--bgPrimary"
   );
+
   if (meta && background) {
     meta.setAttribute("content", background.trim());
   }
@@ -72,18 +76,22 @@ export default function ThemeProvider({
   const [theme, setThemeState] = useState<ThemeName>(() =>
     savedTheme(followSystem)
   );
+
   // Whether the theme on screen is the visitor's choice, to be saved.
   const persistRef = useRef(true);
 
   const setTheme = useCallback<SetTheme>(
     (next, options) => {
       persistRef.current = options?.persist ?? true;
+
       if (applyBeforeRender) {
         applyThemeClass(next);
+
         if (persistRef.current) {
           localStorage.setItem(STORAGE_KEY, next);
         }
       }
+
       setThemeState(next);
     },
     [applyBeforeRender]

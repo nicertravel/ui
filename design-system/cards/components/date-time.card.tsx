@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function DateTimeCard() {
   const [, setCalendarVisible] = useState(false);
+
   return (
     <div className="cols">
       <DateInputV2 label="Check-in" setCalendarVisible={setCalendarVisible} />

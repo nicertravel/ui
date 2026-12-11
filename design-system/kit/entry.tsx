@@ -20,9 +20,13 @@ import type {
 export * from "../../src/index";
 
 export const version = __NICER_UI_VERSION__;
+
 export { React };
+
 export * as jsxRuntime from "react/jsx-runtime";
+
 export * as styled from "styled-components";
+
 export const ReactDOM = { ...ReactDOMBase, ...ReactDOMClient };
 
 /** Adds the kit's stylesheet once, unless the page already links kit.css. */
@@ -32,6 +36,7 @@ export const injectStyles = () => {
   ) {
     return;
   }
+
   const style = document.createElement("style");
   style.dataset.nicerKit = version;
   style.textContent = kitCss;
@@ -58,10 +63,12 @@ export const KitTheme = ({ children, initial = "light" }: KitThemeProps) => {
   React.useLayoutEffect(() => {
     setTheme(theme);
   }, [theme]);
+
   const value = React.useMemo<ThemeContextValue>(
     () => [theme, (next) => setThemeState(next)],
     [theme]
   );
+
   return (
     <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
@@ -78,15 +85,18 @@ export const render = (
 ) => {
   const element =
     typeof target === "string" ? document.querySelector(target) : target;
+
   if (!element) {
     throw new Error(`NicerUI.render: nothing matches ${String(target)}`);
   }
+
   const root = ReactDOMClient.createRoot(element);
   root.render(
     <KitTheme initial={options.theme}>
       <StatusManager>{node}</StatusManager>
     </KitTheme>
   );
+
   return root;
 };
 
@@ -98,10 +108,13 @@ const globals = window as unknown as {
   React?: { version?: string };
   ReactDOM?: unknown;
 };
+
 if (globals.React && globals.React.version !== React.version) {
   console.warn(
     `NicerUI: the page loaded React ${String(globals.React.version)}; the kit renders with React ${React.version}. Use one React.`
   );
 }
+
 globals.React ??= React;
+
 globals.ReactDOM ??= ReactDOM;

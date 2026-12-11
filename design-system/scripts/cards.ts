@@ -37,23 +37,28 @@ const escapeHtml = (text: string) =>
 
 const parseMarker = (line: string, file: string) => {
   const match = MARKER.exec(line.trim());
+
   if (!match?.[1]) {
     throw new Error(`${file}: no valid @dsCard marker`);
   }
+
   const attributes = Object.fromEntries(
     [...match[1].matchAll(ATTRIBUTE)].map((found) => [
       found[1] ?? "",
       found[2] ?? "",
     ])
   );
+
   for (const required of ["group", "name", "viewport"]) {
     if (!attributes[required]) {
       throw new Error(`${file}: the @dsCard marker has no ${required}`);
     }
   }
+
   if (!/^\d+x\d+$/.test(attributes.viewport ?? "")) {
     throw new Error(`${file}: viewport must read WIDTHxHEIGHT`);
   }
+
   return attributes as Record<string, string>;
 };
 
@@ -66,6 +71,7 @@ const markerLine = (card: Card) => {
       );
     }
   }
+
   return `<!-- @dsCard group="${card.group}" name="${card.name}" subtitle="${card.subtitle}" viewport="${card.viewport}" -->`;
 };
 
@@ -100,9 +106,12 @@ const page = (card: Card, body: string, script = "") =>
 // line 20, swatch 76 (40 chip + 4 + two 16px lines) in rows 12 apart, token rows
 // 32 high and 8 apart, icon rows 24 high and 8 apart.
 const CARD_WIDTH = 760;
+
 const frame = (...blocks: number[]) =>
   `${CARD_WIDTH}x${40 + blocks.reduce((sum, height) => sum + height, 0) + 16 * (blocks.length - 1)}`;
+
 const NOTE = 20;
+
 const rowsHeight = (
   count: number,
   perRow: number,
@@ -110,8 +119,10 @@ const rowsHeight = (
   gap: number
 ) => {
   const rows = Math.ceil(count / perRow);
+
   return rows * height + Math.max(rows - 1, 0) * gap;
 };
+
 const SWATCHES_PER_ROW = 6;
 const ICONS_PER_ROW = 4;
 
@@ -120,6 +131,7 @@ const swatch = (token: Token) =>
 
 const swatches = (tokens: Token[]) =>
   `<div class="swatches">${tokens.map((token) => swatch(token)).join("")}</div>`;
+
 const swatchesHeight = (count: number) =>
   rowsHeight(count, SWATCHES_PER_ROW, 76, 12);
 
@@ -143,11 +155,13 @@ const tokenTable = (tokens: Token[], all: Token[]) =>
           .join("")}`
     )
     .join("")}</div>`;
+
 const tokenTableHeight = (count: number) =>
   16 + 8 + count * 32 + Math.max(count - 1, 0) * 8;
 
 const groupTokens = (tokens: Token[], id: string) => {
   const group = tokenGroups.find((candidate) => candidate.id === id);
+
   return group
     ? tokens.filter((token) => groupOf(token.name) === group.id)
     : [];
@@ -158,6 +172,7 @@ export const groupOf = (name: string) =>
 
 const foundationCards = (css: CssResult) => {
   const cards: { card: Card; body: string }[] = [];
+
   const add = (
     file: string,
     group: string,
@@ -245,6 +260,7 @@ const foundationCards = (css: CssResult) => {
     css.icons.filter((icon) => icon.name.startsWith("misc-")),
     css.icons.filter((icon) => !icon.name.startsWith("misc-")),
   ];
+
   for (const [index, icons] of iconChunks.entries()) {
     const name = index === 0 ? "Icons · misc (small inline controls)" : "Icons";
     add(
@@ -261,6 +277,7 @@ const foundationCards = (css: CssResult) => {
         .join("")}</div>`
     );
   }
+
   return cards;
 };
 
@@ -308,16 +325,20 @@ const compileCard = async (file: string) => {
     },
     transform: { jsx: { runtime: "automatic" } },
   });
+
   try {
     const { output } = await bundle.generate({
       format: "iife",
       globals: GLOBALS,
       minify: true,
     });
+
     const [chunk] = output;
+
     if (!chunk || chunk.type !== "chunk") {
       throw new Error(`${path.basename(file)}: no output`);
     }
+
     return chunk.code;
   } finally {
     await bundle.close();
@@ -329,18 +350,24 @@ const IMPORTED =
 
 const componentCards = async () => {
   const folder = path.resolve(paths.cards, "components");
+
   const files = readdirSync(folder)
     .filter((file) => file.endsWith(".card.tsx"))
     .toSorted();
+
   const cards: { card: Card; source: string }[] = [];
+
   for (const file of files) {
     const source = path.resolve(folder, file);
     const text = readFileSync(source, "utf-8");
+
     const attributes = parseMarker(
       text.split("\n").find((line) => line.includes("@dsCard")) ?? "",
       file
     );
+
     const covers = (attributes.covers ?? "").split(/\s+/).filter(Boolean);
+
     const imported = new Set(
       [...text.matchAll(IMPORTED)].flatMap((match) =>
         (match[1] ?? "")
@@ -348,12 +375,15 @@ const componentCards = async () => {
           .map((name) => name.trim().replace(/^type\s+/, ""))
       )
     );
+
     const missing = covers.filter((name) => !imported.has(name));
+
     if (missing.length > 0) {
       throw new Error(
         `${file}: covers ${missing.join(", ")} without importing it`
       );
     }
+
     cards.push({
       card: {
         classes: [],
@@ -367,6 +397,7 @@ const componentCards = async () => {
       source,
     });
   }
+
   // Each card is its own small bundle: compile them side by side.
   return Promise.all(
     cards.map(async ({ card, source }) => ({
@@ -378,6 +409,7 @@ const componentCards = async () => {
 
 const patternCards = () => {
   const folder = path.resolve(paths.cards, "patterns");
+
   return readdirSync(folder)
     .filter((file) => file.endsWith(".card.html"))
     .toSorted()
@@ -386,8 +418,10 @@ const patternCards = () => {
         path.resolve(folder, file),
         "utf-8"
       ).split("\n");
+
       const attributes = parseMarker(first, file);
       const body = rest.join("\n");
+
       return {
         body,
         card: {
@@ -409,6 +443,7 @@ const patternCards = () => {
 
 const gallery = (cards: Card[], version: string) => {
   const groups = [...new Set(cards.map((card) => card.group))];
+
   const frames = groups
     .map(
       (group) =>
@@ -416,11 +451,13 @@ const gallery = (cards: Card[], version: string) => {
           .filter((card) => card.group === group)
           .map((card) => {
             const [width, height] = card.viewport.split("x");
+
             return `<figure><figcaption class="t-xxs"><b>${escapeHtml(card.name)}</b> · ${escapeHtml(card.subtitle)}</figcaption><iframe loading="lazy" src="preview/${card.file}" data-src="preview/${card.file}" width="${width}" height="${height}" title="${escapeHtml(card.name)}"></iframe></figure>`;
           })
           .join("")}</section>`
     )
     .join("");
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -462,6 +499,7 @@ export const buildCards = async (css: CssResult, version: string) => {
   );
 
   const cards: Card[] = [];
+
   for (const { card, body } of foundationCards(css)) {
     writeFileSync(
       path.resolve(preview, card.file),
@@ -469,6 +507,7 @@ export const buildCards = async (css: CssResult, version: string) => {
     );
     cards.push(card);
   }
+
   for (const { card, script } of await componentCards()) {
     writeFileSync(
       path.resolve(preview, card.file),
@@ -476,6 +515,7 @@ export const buildCards = async (css: CssResult, version: string) => {
     );
     cards.push(card);
   }
+
   for (const { card, body } of patternCards()) {
     writeFileSync(
       path.resolve(preview, card.file),
@@ -483,6 +523,8 @@ export const buildCards = async (css: CssResult, version: string) => {
     );
     cards.push(card);
   }
+
   writeFileSync(path.resolve(paths.out, "index.html"), gallery(cards, version));
+
   return cards;
 };

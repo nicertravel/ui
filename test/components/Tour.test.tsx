@@ -23,6 +23,7 @@ beforeEach(() => {
   vi.spyOn(Element.prototype, "getClientRects").mockImplementation(
     function clientRects(this: Element) {
       const box = boxes.get(this);
+
       return (box ? [box] : []) as unknown as DOMRectList;
     }
   );
@@ -46,11 +47,14 @@ function target(
 ) {
   const element = document.createElement("section");
   element.id = id;
+
   if (box) {
     boxes.set(element, box);
   }
+
   document.body.append(element);
   onTestFinished(() => element.remove());
+
   return element;
 }
 
@@ -70,15 +74,18 @@ const wait = (ms: number) =>
 const shownStep = () => {
   const [counter] = queryAllByText(/^Step \d+ of \d+$/);
   const [text] = queryAllByText(/^About /);
+
   return counter ? `${counter.textContent} · ${text?.textContent}` : null;
 };
 
 function start(steps: TourStep[]) {
   const onClose = vi.fn();
   const setRun = vi.fn();
+
   const view = render(
     <Tour onClose={onClose} run setRun={setRun} steps={steps} />
   );
+
   return { ...view, onClose, setRun };
 }
 
@@ -253,6 +260,7 @@ const hole = () => {
       element.style.borderRadius !== "" &&
       element.style.opacity === ""
   );
+
   return (
     box && {
       height: box.style.height,

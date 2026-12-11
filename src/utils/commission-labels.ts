@@ -24,15 +24,19 @@ export const commissionStatusChip = (
   if (status === "PAID") {
     return "positive";
   }
+
   if (status === "OVERDUE") {
     return "negative";
   }
+
   if (status === "DUE") {
     return "warning";
   }
+
   if (status === "CANCELLED" || status === "NOT_COMMISSIONABLE") {
     return "disabled";
   }
+
   return "default";
 };
 
@@ -134,12 +138,15 @@ export const importRowStatusChip = (
   if (status === "VALID" || status === "COMMITTED") {
     return "positive";
   }
+
   if (status === "INVALID") {
     return "negative";
   }
+
   if (status === "DUPLICATE") {
     return "warning";
   }
+
   return "disabled";
 };
 
@@ -171,12 +178,15 @@ export const commissionExportStatusChip = (
   if (status === "READY") {
     return "positive";
   }
+
   if (status === "FAILED") {
     return "negative";
   }
+
   if (status === "EXPIRED") {
     return "disabled";
   }
+
   return "default";
 };
 
@@ -210,15 +220,19 @@ export const remittanceStatus = ({
   if (state === "DUPLICATE") {
     return { chip: "warning", label: "Duplicate" };
   }
+
   if (state === "VOID") {
     return { chip: "disabled", label: "Void" };
   }
+
   if (state === "DRAFT") {
     return { chip: "default", label: "In a batch" };
   }
+
   if (unallocatedMinor === 0) {
     return { chip: "positive", label: "Reconciled" };
   }
+
   return allocatedMinor === 0
     ? { chip: "default", label: "Unreconciled" }
     : { chip: "warning", label: "Partly reconciled" };
@@ -240,9 +254,11 @@ export const lineMatchStateChip = (
   if (state === "MATCHED") {
     return "positive";
   }
+
   if (state === "PROPOSED" || state === "PENDING_REVIEW") {
     return "warning";
   }
+
   return state === "UNMATCHED" ? "default" : "disabled";
 };
 
@@ -265,12 +281,15 @@ export const remittanceBatchStatusChip = (
   if (status === "COMMITTED") {
     return "positive";
   }
+
   if (status === "FAILED") {
     return "negative";
   }
+
   if (status === "READY" || status === "UPLOADED") {
     return "warning";
   }
+
   return status === "DISCARDED" || status === "UNDONE" ? "disabled" : "default";
 };
 
@@ -288,12 +307,15 @@ export const statementStatusChip = (
   if (status === "PAID") {
     return "positive";
   }
+
   if (status === "PENDING_APPROVAL") {
     return "warning";
   }
+
   if (status === "VOID") {
     return "disabled";
   }
+
   return "default";
 };
 

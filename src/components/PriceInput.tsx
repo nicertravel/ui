@@ -59,6 +59,7 @@ export default function PriceInput({
     if (min !== undefined) {
       numericValue = Math.max(min * 100, numericValue);
     }
+
     if (max !== undefined) {
       numericValue = Math.min(max * 100, numericValue);
     }

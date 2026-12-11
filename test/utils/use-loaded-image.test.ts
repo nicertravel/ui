@@ -14,6 +14,7 @@ import { useLoadedImage } from "../../src/utils/use-loaded-image";
 
 /** The probes the hook created, to answer as the browser would (jsdom loads none). */
 const probes: FakeImage[] = [];
+
 class FakeImage {
   naturalHeight = 0;
   naturalWidth = 0;
@@ -26,18 +27,22 @@ class FakeImage {
 }
 
 let shown: string | undefined;
+
 const report = (value: string | undefined) => {
   shown = value;
 };
+
 const Probe = ({ onBroken, src }: { onBroken: () => void; src?: string }) => {
   const value = useLoadedImage(src, onBroken);
   useEffect(() => report(value), [value]);
+
   return null;
 };
 
 const render = (src: string, onBroken: () => void) => {
   const root = createRoot(document.createElement("div"));
   act(() => root.render(createElement(Probe, { onBroken, src })));
+
   return root;
 };
 

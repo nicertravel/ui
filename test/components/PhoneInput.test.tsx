@@ -23,6 +23,7 @@ afterEach(() => {
 function locateVisitor() {
   let answer: (location: unknown) => Promise<void> = async () => {};
   let fail: () => Promise<void> = async () => {};
+
   vi.stubGlobal(
     "fetch",
     vi.fn(
@@ -39,6 +40,7 @@ function locateVisitor() {
         })
     )
   );
+
   return {
     answer: (location: unknown) => answer(location),
     fail: () => fail(),

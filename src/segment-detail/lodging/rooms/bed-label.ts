@@ -5,10 +5,13 @@
  */
 export const bedLabel = (bed: string): string | null => {
   const words = bed.replace(/\s+beds?$/i, "").trim();
+
   if (!words || /\bundefined\b/i.test(words)) {
     return null;
   }
+
   const count = Number.parseInt(words, 10);
+
   return `${words} ${count > 1 ? "beds" : "bed"}`;
 };
 

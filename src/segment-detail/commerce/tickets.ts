@@ -34,15 +34,19 @@ export const ageBandOf = (
     order.participantRequirements?.slots.find(
       (slot) => slot.role === participant.role
     )?.ageBands ?? [];
+
   let place = order.participants
     .filter((other) => other.role === participant.role)
     .findIndex((other) => other.participantId === participant.participantId);
+
   for (const band of bands) {
     if (place < band.count) {
       return band.type;
     }
+
     place -= band.count;
   }
+
   return null;
 };
 

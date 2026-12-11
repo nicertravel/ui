@@ -97,6 +97,7 @@ export default function ItinerarySegmentDetail({
     segment,
     mode === "edit" && placeMaps ? placeMap(segment, mapboxToken) : null
   );
+
   if (block) {
     return mode === "edit" ? (
       <SegmentPanel
@@ -131,6 +132,7 @@ export default function ItinerarySegmentDetail({
         />
       );
     }
+
     case "flight": {
       return mode === "edit" ? (
         <FlightPanel
@@ -147,6 +149,7 @@ export default function ItinerarySegmentDetail({
         />
       );
     }
+
     case "car_rental": {
       return mode === "edit" ? (
         <CarRentalPanel
@@ -162,6 +165,7 @@ export default function ItinerarySegmentDetail({
         />
       );
     }
+
     case "lodging": {
       return (
         <LodgingItinerary
@@ -175,6 +179,7 @@ export default function ItinerarySegmentDetail({
         />
       );
     }
+
     default: {
       return fallback ?? null;
     }
@@ -189,9 +194,11 @@ const segmentBlock = (
     case "cruise": {
       return <Cruise segment={segment as SegmentDetailCruise} />;
     }
+
     case "custom": {
       return <Custom segment={segment as SegmentDetailCustom} />;
     }
+
     case "restaurant": {
       return (
         <Restaurant
@@ -200,6 +207,7 @@ const segmentBlock = (
         />
       );
     }
+
     case "transportation": {
       return (
         <Transportation
@@ -208,6 +216,7 @@ const segmentBlock = (
         />
       );
     }
+
     default: {
       return null;
     }
@@ -225,6 +234,7 @@ const placeMap = (
   if (segment.type === "restaurant") {
     const { location } = segment as SegmentDetailRestaurant;
     const points = [{ ...location, label: "" }];
+
     return mappablePoints(points).length > 0 ? (
       <SegmentPointsMap
         addressLabel={formatLocation(location)}
@@ -235,13 +245,16 @@ const placeMap = (
       />
     ) : null;
   }
+
   if (segment.type === "transportation") {
     const { arrivalLocation, departureLocation } =
       segment as SegmentDetailTransportation;
+
     const points = [
       { ...departureLocation, label: "From" },
       { ...arrivalLocation, label: "To" },
     ];
+
     return mappablePoints(points).length > 0 ? (
       <SegmentPointsMap
         addressLabel={formatLocation(departureLocation)}
@@ -252,5 +265,6 @@ const placeMap = (
       />
     ) : null;
   }
+
   return null;
 };

@@ -11,6 +11,7 @@ import { useState } from "react";
 
 export default function ChoiceCard() {
   const [range, setRange] = useState<[number, number]>([200, 800]);
+
   return (
     <>
       <div className="row">

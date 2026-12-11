@@ -33,9 +33,11 @@ export default function Toast({
     if (!autoClose) {
       return undefined;
     }
+
     const timer = setTimeout(() => {
       setVisible(false);
     }, 5000);
+
     return () => clearTimeout(timer);
   }, []);
 

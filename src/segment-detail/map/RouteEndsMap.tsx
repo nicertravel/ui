@@ -127,16 +127,20 @@ export function SegmentPointsMap({
 }: PointsProps) {
   const mapRef = useRef<MapRef | null>(null);
   const allPoints = mappablePoints(points);
+
   const shownPoints = allPoints.filter(
     (point, index) =>
       allPoints.findIndex((other) => samePlace(other, point)) === index
   );
+
   const latitude =
     shownPoints.reduce((total, point) => total + point.latitude, 0) /
     Math.max(shownPoints.length, 1);
+
   const longitude =
     shownPoints.reduce((total, point) => total + point.longitude, 0) /
     Math.max(shownPoints.length, 1);
+
   const hasRoute = shownPoints.length > 1;
   const bounds = hasRoute ? boundsOf(shownPoints) : null;
   // The flight's legs in flying order: the airports arrive origin,
@@ -148,13 +152,17 @@ export function SegmentPointsMap({
   const places = shownPoints
     .map((point) => `${point.latitude},${point.longitude}`)
     .join("|");
+
   const framed = useRef(places);
   useEffect(() => {
     const map = mapRef.current;
+
     if (framed.current === places || !map) {
       return;
     }
+
     framed.current = places;
+
     if (bounds) {
       map.fitBounds(bounds, {
         duration: 0,

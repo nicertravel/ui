@@ -67,6 +67,7 @@ const touchScreen = (): boolean => {
  */
 export default function Select({ error, searchable, ...props }: SelectProps) {
   const count = props.options?.length ?? 0;
+
   const field =
     props.multiple ||
     (!searchable && count < TOUCH_SEARCH_FROM && touchScreen()) ? (
@@ -77,6 +78,7 @@ export default function Select({ error, searchable, ...props }: SelectProps) {
         search={Boolean(searchable) || count >= SEARCH_FROM}
       />
     );
+
   // Under the select, as a text input's: the select has no box of its own
   // to hold it.
   return error ? (
@@ -233,9 +235,11 @@ function ListSelect({
         anchorEl={anchorRef}
         onSelect={(next) => {
           setOpen(false);
+
           if (typeof next === "string") {
             pick(next);
           }
+
           anchorRef.current?.focus();
         }}
         options={options.map((option) => ({

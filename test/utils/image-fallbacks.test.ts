@@ -30,6 +30,7 @@ const image = (
     get: () => natural.height,
   });
   document.body.append(element);
+
   return element;
 };
 
@@ -44,6 +45,7 @@ const placeholderOf = (element: HTMLImageElement) =>
 const framed = (element: HTMLImageElement, frame: HTMLElement) => {
   frame.append(element);
   document.body.append(frame);
+
   return element;
 };
 
@@ -75,6 +77,7 @@ describe("installImageFallbacks", () => {
       height: 800,
       width: 1200,
     });
+
     const logo = image("/images/layout/footer-logo.svg");
 
     photo.dispatchEvent(new Event("load"));
@@ -91,6 +94,7 @@ describe("installImageFallbacks", () => {
       height: 1,
       width: 1,
     });
+
     photo.dispatchEvent(new Event("error"));
     const changes = new MutationObserver(() => undefined);
     changes.observe(photo, { attributes: true });
@@ -107,6 +111,7 @@ describe("installImageFallbacks", () => {
       height: 800,
       width: 1200,
     });
+
     const cover = image("https://media.dev.nicer.travel/places/expired", {
       height: 1,
       width: 1,

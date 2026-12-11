@@ -11,7 +11,9 @@ export const supplierCommissionState = (
   if ((snapshot.expectedSupplierCommission?.amountMinor ?? 0) > 0) {
     return "EXPECTED";
   }
+
   const { isCommissionable, source } = snapshot.calculationInputs;
+
   return isCommissionable !== false && source === "PROVIDER_RATE"
     ? "TO_BE_ENTERED"
     : "NONE";

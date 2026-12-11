@@ -15,6 +15,7 @@ const priceBand = () => {
       value={[200, 600]}
     />
   );
+
   return onChange;
 };
 

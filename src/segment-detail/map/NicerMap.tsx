@@ -106,6 +106,7 @@ export default function NicerMap({
 
   const setMap = (instance: MapRef | null) => {
     internalRef.current = instance;
+
     if (mapRef) {
       mapRef.current = instance;
     }
@@ -118,12 +119,15 @@ export default function NicerMap({
   // simply stretches, then snaps to the real projection.
   useEffect(() => {
     const frame = frameRef.current;
+
     if (!frame) {
       return;
     }
+
     internalRef.current?.resize();
 
     let timer = 0;
+
     const observer = new ResizeObserver(() => {
       clearTimeout(timer);
       timer = window.setTimeout(
@@ -131,6 +135,7 @@ export default function NicerMap({
         RESIZE_SETTLE_MS
       );
     });
+
     observer.observe(frame);
 
     return () => {
@@ -144,11 +149,13 @@ export default function NicerMap({
     if (!expanded) {
       return;
     }
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setExpanded(false);
       }
     };
+
     window.addEventListener("keydown", onKey);
 
     return () => window.removeEventListener("keydown", onKey);

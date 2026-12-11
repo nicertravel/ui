@@ -38,11 +38,14 @@ export const haptic = (
   try {
     if (typeof navigator.vibrate === "function") {
       navigator.vibrate(VIBRATION[kind]);
+
       return;
     }
+
     if (!(inGesture && isAppleTouchDevice())) {
       return;
     }
+
     // Kept out of <body> and unrendered: the click never reaches the body's
     // click-outside listeners, and the label can't move focus to its switch.
     const label = document.createElement("label");

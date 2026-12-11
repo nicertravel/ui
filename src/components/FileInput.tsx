@@ -15,6 +15,7 @@ import TextInput from "./TextInput";
 const webUrlOf = (text: string): string | null => {
   try {
     const url = new URL(text.trim());
+
     return url.protocol === "https:" || url.protocol === "http:"
       ? url.toString()
       : null;
@@ -102,7 +103,9 @@ export default function FileInput({
     if (event.target.files) {
       take(Array.from(event.target.files));
     }
+
     rest.onChange?.(event);
+
     // The same file picked again is a new pick.
     if (onFiles) {
       event.target.value = "";
@@ -113,12 +116,14 @@ export default function FileInput({
     setValue("");
     setLinking(false);
   };
+
   const addLink = () => {
     if (url && onLink) {
       onLink(url);
       closeLink();
     }
   };
+
   // Inside a form: Enter adds the link instead of submitting, and Escape
   // closes the field, not the drawer around it.
   const onLinkKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -134,6 +139,7 @@ export default function FileInput({
   // The box itself opens the picker; its buttons and field keep their own.
   const browse = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
+
     if (
       !linking &&
       !rest.disabled &&
@@ -153,9 +159,11 @@ export default function FileInput({
         },
         onDragOver: (event: DragEvent<HTMLDivElement>) => {
           event.preventDefault();
+
           const count = Array.from(event.dataTransfer?.items ?? []).filter(
             (item) => item.kind === "file"
           ).length;
+
           setOwn((current) =>
             current?.files === count ? current : { files: count }
           );
@@ -163,6 +171,7 @@ export default function FileInput({
         onDrop: (event: DragEvent<HTMLDivElement>) => {
           event.preventDefault();
           setOwn(null);
+
           if (event.dataTransfer?.files?.length) {
             take(Array.from(event.dataTransfer.files));
             rest.onChange?.({
@@ -175,9 +184,12 @@ export default function FileInput({
   const mode = linking ? "link" : held ? "dragging" : "idle";
   const count = held?.files ?? 0;
   const picked = files.map((file) => file.name).join(", ");
+
   const asked =
     prompt ?? `Select or drag your ${rest.multiple ? noun[1] : noun[0]}`;
+
   let lead = picked || asked;
+
   if (held) {
     lead =
       count === 0

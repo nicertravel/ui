@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function TabsPaginatorCard() {
   const [page, setPage] = useState(1);
+
   return (
     <>
       <Tabs

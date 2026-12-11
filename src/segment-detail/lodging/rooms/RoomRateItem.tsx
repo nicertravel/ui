@@ -54,15 +54,19 @@ const paymentPolicyLabel = (
   if (product.isPrepaidRate === true) {
     return "Prepaid rate";
   }
+
   if (room.additionalDetails?.paymentAtProperty === true) {
     return "Pay at property";
   }
+
   if (room.additionalDetails?.guaranteeRequired === true) {
     return "Guarantee required";
   }
+
   if (room.additionalDetails?.depositRequired === true) {
     return "Deposit required";
   }
+
   return "Payment policy unavailable";
 };
 
@@ -81,6 +85,7 @@ export default function RoomRateItem({
   viewer,
 }: RoomRateItemProps) {
   const payment = paymentPolicyLabel(product, room);
+
   const cancellable = hotelCancellationStatus(
     product.policies?.cancellation?.isCancellable,
     [
@@ -89,9 +94,11 @@ export default function RoomRateItem({
       product.policies?.cancellation?.description,
     ]
   );
+
   const programme = room.ratePlanCode
     ? programmeNameOf(room.ratePlanCode, companyName)
     : undefined;
+
   const displayRate = product.convertedRate ?? product.rate;
   const price = displayRate.finalPrice;
   const isConverted = displayRate.currency !== product.rate.currency;

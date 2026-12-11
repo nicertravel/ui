@@ -14,12 +14,15 @@ export const getInferredFlightType = (
   if (!(slices && slices.length)) {
     return "one-way";
   }
+
   const outboundSegments = slices[0]?.segments;
   const returnSegments = slices[1]?.segments;
+
   // if the slice length is 1, it's one-way
   if (slices.length === 1) {
     return "one-way";
   }
+
   // if the slice length is 2 and the origin of the first segment of the return slice is the same as the destination of the last segment of the outbound slice, it's round-trip
   if (
     slices.length === 2 &&
@@ -30,6 +33,7 @@ export const getInferredFlightType = (
   ) {
     return "round-trip";
   }
+
   // otherwise, it's multi-city
   return "multi-city";
 };
@@ -55,20 +59,24 @@ export const shortCarrierName = (name?: string | null): string => {
   if (!name) {
     return "";
   }
+
   const parts = name
     .split(" / ")
     .map((part) => part.trim())
     .filter(Boolean);
+
   if (parts.length > 1) {
     return parts.reduce((shortest, part) =>
       part.length < shortest.length ? part : shortest
     );
   }
+
   // A brand filed in brackets ("…, S.A. (COPA)") reads without them.
   const brand = BRAND_AFTER_LEGAL_SUFFIX.exec(name)?.[1]
     ?.trim()
     .replace(/^\((.+)\)$/u, "$1")
     .trim();
+
   return brand || name;
 };
 
@@ -96,6 +104,7 @@ const GENERIC_CARRIER_WORDS = new Set([
 export const carrierBrandName = (name?: string | null): string => {
   const short = shortCarrierName(name);
   const words = short.split(/\s+/).filter(Boolean);
+
   while (
     words.length > 1 &&
     GENERIC_CARRIER_WORDS.has(
@@ -119,7 +128,9 @@ export const seatLetter = (designator?: string) => {
   if (!designator) {
     return "";
   }
+
   const m = /[A-Z]$/i.exec(designator);
+
   return m?.[0]?.toUpperCase() || "";
 };
 
@@ -128,7 +139,9 @@ export const seatRowNumber = (designator?: string) => {
   if (!designator) {
     return "";
   }
+
   const m = /^\d+/.exec(designator);
+
   return m?.[0] || "";
 };
 
@@ -168,14 +181,17 @@ export const groupFlightOffers = <O extends FlightOffer>(
   offers: readonly O[]
 ): O[][] => {
   const groups = new Map<string, O[]>();
+
   for (const offer of offers) {
     const key = offerScheduleKey(offer);
     const bucket = groups.get(key);
+
     if (bucket) {
       bucket.push(offer);
     } else {
       groups.set(key, [offer]);
     }
   }
+
   return [...groups.values()];
 };

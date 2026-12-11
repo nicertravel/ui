@@ -49,6 +49,7 @@ export default function Tooltip({
   ...rest
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
+
   const [style, setStyle] = useState<React.CSSProperties>(() => ({
     ...BASE_TOOLTIP_STYLE,
     backgroundColor: "white",
@@ -63,6 +64,7 @@ export default function Tooltip({
     wordWrap: "break-word",
     ...tooltipStyle,
   }));
+
   const tooltipRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -159,9 +161,11 @@ export default function Tooltip({
     if (!visible) {
       return;
     }
+
     const handle = () => calculatePosition();
     window.addEventListener("resize", handle);
     window.addEventListener("scroll", handle, true);
+
     return () => {
       window.removeEventListener("resize", handle);
       window.removeEventListener("scroll", handle, true);
@@ -175,6 +179,7 @@ export default function Tooltip({
 
     const tooltip = tooltipRef.current;
     const container = containerRef.current;
+
     if (!(tooltip && container)) {
       return;
     }

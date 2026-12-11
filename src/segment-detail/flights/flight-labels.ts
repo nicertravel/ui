@@ -9,6 +9,7 @@ type OfferSlice = FlightOffer["slices"][number];
 export const dayShift = (slice: OfferSlice): number => {
   const departure = slice.segments[0]?.departure.localDateTime;
   const arrival = slice.segments.at(-1)?.arrival.localDateTime;
+
   return departure && arrival
     ? dayjs(arrival.slice(0, 10)).diff(dayjs(departure.slice(0, 10)), "day")
     : 0;
@@ -118,26 +119,34 @@ const BRAND_NAMES: Record<string, string> = {
  */
 export const airlineDisplayName = (name: string, code?: string): string => {
   const known = code ? BRAND_NAMES[code] : undefined;
+
   if (known) {
     return known;
   }
+
   const brand = /(?:S\.?A\.?|Inc\.?|Ltd\.?)\s+\(?([A-Z]{3,})\)?$/u.exec(
     name
   )?.[1];
+
   if (brand) {
     return brand.charAt(0) + brand.slice(1).toLowerCase();
   }
+
   const [first = name, ...rest] = name.split(/\s+[-–/]\s+/u);
   // "LOT - Polish Airlines": a bare code is not a name on its own.
   let short = first.length <= 3 && rest.length ? `${first} ${rest[0]}` : first;
   short = short.split(/\s+l[ií]neas\s+a[ée]reas\b/iu)[0] ?? short;
+
   for (let pass = 0; pass < 3; pass += 1) {
     const next = short.replace(LEGAL_SUFFIX, "").trim();
+
     if (next === short) {
       break;
     }
+
     short = next;
   }
+
   return short || name;
 };
 
@@ -157,16 +166,20 @@ export const operatingCarrierOf = (leg: {
 }): { flight: string | null; name: string } | null => {
   const { marketingCode, marketingNumber, operatingCode, operatingNumber } =
     leg;
+
   if (!(marketingCode && operatingCode)) {
     return null;
   }
+
   // Without the seller's number (a leg typed by hand) there is no number to
   // tell apart: only another airline makes it a codeshare.
   const sameNumber =
     !operatingNumber || !marketingNumber || operatingNumber === marketingNumber;
+
   if (operatingCode === marketingCode && sameNumber) {
     return null;
   }
+
   return {
     flight: operatingNumber ? `${operatingCode}${operatingNumber}` : null,
     name: airlineDisplayName(leg.operatingName ?? operatingCode, operatingCode),
@@ -182,6 +195,7 @@ export const operatedByLabel = (
   leg: Parameters<typeof operatingCarrierOf>[0]
 ): string | null => {
   const operating = operatingCarrierOf(leg);
+
   return operating
     ? `Operated by ${operating.name}${operating.flight ? ` as ${operating.flight}` : ""}`
     : null;
@@ -199,6 +213,7 @@ export const terminalChange = (
 ): { from: string; to: string } | null => {
   const from = segment.arrival.terminal;
   const to = next.departure.terminal;
+
   return segment.arrival.airport.iataCode === next.departure.airport.iataCode &&
     from &&
     to &&
@@ -222,11 +237,14 @@ export const layoverLabel = (
   const wait = getLayoverDuration(segment.arrival.at, next.departure.at);
   const landed = segment.arrival.airport;
   const leaving = next.departure.airport;
+
   if (landed.iataCode !== leaving.iataCode) {
     return `${wait} layover with an airport change: ${landed.name} (${landed.iataCode}) → ${leaving.name} (${leaving.iataCode}). You arrange the ground transfer.`;
   }
+
   const terminals = terminalChange(segment, next);
   const layover = `${wait} layover in ${landed.city || landed.name} (${landed.iataCode})`;
+
   return terminals
     ? `${layover} · change from Terminal ${terminals.from} to Terminal ${terminals.to}`
     : layover;
@@ -242,6 +260,7 @@ export const sliceTerminalChanges = ({
 }: Pick<OfferSlice, "segments">): string[] =>
   segments.slice(0, -1).flatMap((segment, index) => {
     const next = segments[index + 1];
+
     return next && terminalChange(segment, next)
       ? [segment.arrival.airport.iataCode]
       : [];
@@ -256,12 +275,15 @@ export const sliceTerminalChanges = ({
  */
 export const checkedBagsLabel = (segment: OfferSegment): string | null => {
   const { checkedBaggageIncluded, checkedBaggagePieces } = segment.fare;
+
   if (checkedBaggagePieces && checkedBaggagePieces > 0) {
     return `${checkedBaggagePieces} checked ${checkedBaggagePieces === 1 ? "bag" : "bags"} included`;
   }
+
   if (checkedBaggagePieces === 0 || checkedBaggageIncluded === false) {
     return "No checked bag included";
   }
+
   return checkedBaggageIncluded ? "Checked bag included" : null;
 };
 
@@ -329,6 +351,7 @@ export const sliceFareLabel = (slice: OfferSlice): string => {
       )
     ),
   ].join(" + ");
+
   const brand = [
     ...new Set(
       slice.segments.flatMap((segment) =>
@@ -336,6 +359,7 @@ export const sliceFareLabel = (slice: OfferSlice): string => {
       )
     ),
   ].join(" + ");
+
   const classes = [
     ...new Set(
       slice.segments.flatMap((segment) =>
@@ -343,10 +367,13 @@ export const sliceFareLabel = (slice: OfferSlice): string => {
       )
     ),
   ].join("/");
+
   const withClass = (text: string) => (classes ? `${text} (${classes})` : text);
+
   if (!brand) {
     return withClass(cabin);
   }
+
   return brand.toLowerCase().includes(cabin.toLowerCase())
     ? withClass(brand)
     : `${withClass(cabin)} · ${brand}`;
@@ -369,11 +396,14 @@ export const sliceStopAirports = ({
   segments.flatMap((segment, index) => {
     const technical = segment.hiddenStops.map((stop) => stop.airport.iataCode);
     const next = segments[index + 1];
+
     if (!next) {
       return technical;
     }
+
     const arrival = segment.arrival.airport.iataCode;
     const departure = next.departure.airport.iataCode;
+
     return [
       ...technical,
       departure === arrival ? arrival : `${arrival}/${departure}`,
@@ -383,9 +413,11 @@ export const sliceStopAirports = ({
 /** "Nonstop", or "1 stop · BOG", "2 stops · MAD, LHR". */
 export const sliceStops = (slice: OfferSlice): string => {
   const stops = sliceStopAirports(slice);
+
   if (!stops.length) {
     return stopsLabel(0);
   }
+
   return `${stopsLabel(stops.length)} · ${stops.join(", ")}`;
 };
 
@@ -399,6 +431,7 @@ export const sliceAirportChanges = ({
   segments.slice(1).flatMap((segment, index) => {
     const arrival = segments[index]?.arrival.airport.iataCode;
     const departure = segment.departure.airport.iataCode;
+
     return arrival && arrival !== departure
       ? [`${arrival} → ${departure}`]
       : [];

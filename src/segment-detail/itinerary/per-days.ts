@@ -77,6 +77,7 @@ const createEventTitleFlight = (
   }
 ): string => {
   const { flight } = data;
+
   // The airline selling it and its number, as the ticket and the flight's
   // card name it; a codeshare's operating flight after it, "DL8741 operated
   // by AF3", so the day's title and the card read the same flight.
@@ -87,11 +88,13 @@ const createEventTitleFlight = (
         flight.operatingCarrierFlightNumber ||
         ""
       ).toUpperCase();
+
   const carrier =
     (flight.marketingCarrierFlightNumber
       ? flight.marketingCarrier?.iataCode
       : flight.operatingCarrier?.iataCode
     )?.toUpperCase() || "";
+
   // Only when the title leads with the seller's number: one read from the
   // operating airline already names it.
   const operating =
@@ -104,30 +107,38 @@ const createEventTitleFlight = (
           operatingName: flight.operatingCarrier?.name,
           operatingNumber: flight.operatingCarrierFlightNumber,
         });
+
   const sold =
     number && !number.startsWith(carrier) ? `${carrier}${number}` : number;
+
   const flightLabel =
     sold && operating
       ? `${sold} operated by ${operating.flight ?? operating.name}`
       : sold;
+
   const route = [
     flight.origin.iataCode || flight.origin.name,
     flight.destination.iataCode || flight.destination.name,
   ]
     .map((place) => place || "Unknown airport")
     .join(" - ");
+
   const instant = flight.departingAt || flight.arrivingAt || data.startDateTime;
+
   const date = instant
     ? dayjs(instant).format(instant.length === 10 ? "MMM Do" : "MMM Do h:mm A")
     : "Date unknown";
+
   return `${flightLabel || data.title || "Flight"} / ${route} / ${flight.departingAt ? "" : "Arrives "}${date}`;
 };
+
 const RELEVANT_START_DATE_FIELDS = [
   "departureDateTime",
   "returnDepartureDateTime",
   "checkinDate",
   "startDateTime",
 ];
+
 const RELEVANT_END_DATE_FIELDS = [
   "arrivalDateTime",
   "returnArrivalDateTime",
@@ -162,6 +173,7 @@ const lodgingTitle = (segment: SegmentDetailLodging): string => {
   const city =
     segment.location?.city ||
     (segment?.location?.fullAddress || "").split(",")[0];
+
   return `${segment.lodge?.name || segment.title || "Stay"} / ${city} / ${dayjs(segment.checkinDate).format("MMM Do")} - ${dayjs(
     segment.checkoutDate
   ).format("MMM Do")}`;
@@ -170,12 +182,15 @@ const lodgingTitle = (segment: SegmentDetailLodging): string => {
 //Hertz / Medium SUV / Feb 13th / 7 days
 const carRentalTitle = (segment: SegmentDetailCarRental): string => {
   let label = "";
+
   if (segment.title) {
     label += `${segment.title} / `;
   }
+
   if (segment.pickup?.name) {
     label += `${segment.pickup.name} / `;
   }
+
   return `${label}${dayjs(segment.startDateTime).format("MMM Do")}`;
 };
 
@@ -194,18 +209,22 @@ const serviceDateLabel = (date?: string | null): string =>
 const restaurantTitle = (segment: SegmentDetailRestaurant): string => {
   const name = segment.location?.name || segment.title;
   const label = name ? `${name} / ` : "";
+
   return `${label} ${serviceDateLabel(segment.startDateTime)}`;
 };
 
 //Visit the zoo / Buenos Aires / Feb 24th 3 PM / Open duration / 3 tickets
 const activityTitle = (segment: SegmentDetailActivity): string => {
   let label = "";
+
   if (segment.title && segment.title.length > 0) {
     label += `${segment.title} / `;
   }
+
   if (segment.location?.city) {
     label += `${segment.location.city} / `;
   }
+
   return `${label} ${serviceDateLabel(segment.startDateTime)}`;
 };
 
@@ -221,6 +240,7 @@ const LABEL_DATE = /^(Arrives )?[A-Z][a-z]{2} \d/;
 export const labelParts = (label: string): { name: string; when?: string } => {
   const cut = label.lastIndexOf(" / ");
   const when = cut === -1 ? "" : label.slice(cut + 3).trim();
+
   return LABEL_DATE.test(when)
     ? { name: label.slice(0, cut).trim(), when }
     : { name: label };
@@ -240,6 +260,7 @@ const createEventTitle = (data: SegmentDetailSegmentBase): string | null => {
     case "transportation": {
       //Greyhound bus / Las vegas Central - Santa Monica dock / Feb 17th 3:00 PM
       const segment = data as SegmentDetailTransportation;
+
       return `${routeLabel(segment)} ${serviceDateLabel(segment.startDateTime)}`;
     }
 
@@ -249,6 +270,7 @@ const createEventTitle = (data: SegmentDetailSegmentBase): string | null => {
       // The cruise form saves its sailing as the segment's start and end;
       // departureDateTime is only read for older cruises that set it.
       const sails = segment.departureDateTime ?? segment.startDateTime;
+
       return `${routeLabel(segment)} ${sails ? dayjs(sails).format("MMM Do") : ""}`;
     }
 
@@ -326,16 +348,20 @@ export const toPerDays = <S extends ItineraryDaySegment>(
   // so every browser lays the day out the same way, by date.
   const instant = (value: string | undefined): number => {
     const time = new Date(value ?? "").getTime();
+
     return Number.isNaN(time) ? Number.POSITIVE_INFINITY : time;
   };
+
   segments = [...segments].sort((a, b) => {
     const [left, right] = [
       instant(a.dateStartUnique),
       instant(b.dateStartUnique),
     ];
+
     if (left < right) {
       return -1;
     }
+
     return left > right ? 1 : 0;
   });
 
@@ -362,14 +388,17 @@ export const toPerDays = <S extends ItineraryDaySegment>(
       if (segment.type !== "lodging") {
         continue;
       }
+
       const segmentStartDate = dayjs(segment.dateStartUnique).format(
         "YYYY-MM-DD"
       );
+
       const segmentEndDate = dayjs(segment.dateEndUnique).format("YYYY-MM-DD");
       const currentDay = day;
 
       const isSegmentActiveToday =
         currentDay >= segmentStartDate && currentDay <= segmentEndDate;
+
       const segmentStartedToday = segmentStartDate === currentDay;
       const isMultiDay = segmentStartDate !== segmentEndDate;
 
@@ -377,6 +406,7 @@ export const toPerDays = <S extends ItineraryDaySegment>(
         const segmentId = segment.flightIndex
           ? `${segment.id}-${segment.flightIndex}`
           : segment.id;
+
         ongoingSegments.push({
           hash: segment.hash,
           id: segmentId,

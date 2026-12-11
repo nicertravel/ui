@@ -83,6 +83,7 @@ export default function FlightPanel({
       (airport): airport is NonNullable<typeof airport> => Boolean(airport)
     )
   );
+
   const resolvedAirports = useAirportCoordinates(
     airportLookup
       ? mapAirports.flatMap((airport) =>
@@ -91,6 +92,7 @@ export default function FlightPanel({
       : [],
     airportLookup ?? NO_LOOKUP
   );
+
   const mapPoints = mapAirports.map((airport) => {
     const resolved = airport.iataCode
       ? resolvedAirports[airport.iataCode]
@@ -114,9 +116,11 @@ export default function FlightPanel({
   // hidden rather than faking a breakdown.
   const passengers = segment.passengers ?? [];
   const earning = segment.commercialSnapshot?.expectedAdvisorEarning ?? null;
+
   const cancellation = segment.policies?.find(
     (policy) => policy.kind === "CANCELLATION"
   );
+
   const refundable = cancellation?.allowed ?? null;
 
   const meta = [

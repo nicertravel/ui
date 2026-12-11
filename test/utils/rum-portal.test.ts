@@ -97,6 +97,7 @@ it("removes URL secrets while keeping the route, title, error, HTTP status, timi
   for (const secret of ["private-trip", "secret", "#private"]) {
     expect(clean).not.toContain(secret);
   }
+
   const [event] = JSON.parse(clean).RumEvents;
   expect(JSON.parse(event.metadata)).toMatchObject({
     pageId: "/itinerary-builder/:id",
@@ -114,6 +115,7 @@ it("removes URL secrets while keeping the route, title, error, HTTP status, timi
 it("cleans the request it sends, and sends nothing it cannot read", async () => {
   const send = vi.fn(async (_request: Request) => new Response("{}"));
   vi.stubGlobal("fetch", send);
+
   const endpoint =
     "https://dataplane.rum.us-east-1.amazonaws.com/appmonitors/test";
 

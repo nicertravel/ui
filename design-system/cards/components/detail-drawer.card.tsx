@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function DetailDrawerCard() {
   const [, setVisible] = useState(true);
+
   return (
     <DetailDrawer
       buttons={[

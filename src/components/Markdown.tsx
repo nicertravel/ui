@@ -21,8 +21,10 @@ export const safeAssistantUrl = (value: string): string | undefined => {
   ) {
     return value;
   }
+
   try {
     const url = new URL(value);
+
     return ALLOWED_PROTOCOLS.has(url.protocol) ? url.href : undefined;
   } catch {
     return value.startsWith("#") ? value : undefined;
@@ -35,6 +37,7 @@ const SourceLink = ({
 }: Record<string, unknown> | ComponentProps<"a">) => {
   const safeHref =
     typeof href === "string" ? safeAssistantUrl(href) : undefined;
+
   return safeHref ? (
     <a href={safeHref} target="_blank" rel="noopener noreferrer">
       {children as ReactNode}
@@ -68,9 +71,11 @@ export interface MarkdownProps {
 const MarkdownView = ({ children, streaming = false }: MarkdownProps) => {
   const content =
     typeof children === "string" ? children.replace(BR_TAG_REGEX, "\n\n") : "";
+
   if (!content) {
     return null;
   }
+
   return (
     <Styles className="nicer-streamdown t-xs">
       <Streamdown

@@ -8,6 +8,7 @@ import type { Phone } from "./PhoneInput";
 import TextInput from "./TextInput";
 
 export type SignInMethod = "email" | "phone";
+
 export type SignInStep = "code" | "contact";
 
 export interface SignInCardProps {
@@ -61,6 +62,7 @@ const DEFAULT_PHOTO = "/images/login/bg.png";
 
 /** Where the screen is the native app's, with no photo (the styles' query). */
 const PHONE = "(max-width: 768px)";
+
 const isPhoneScreen = () =>
   typeof window !== "undefined" &&
   typeof window.matchMedia === "function" &&
@@ -101,9 +103,11 @@ export default function SignInCard({
     if (typeof window.matchMedia !== "function") {
       return;
     }
+
     const query = window.matchMedia(PHONE);
     const change = () => setPhoneScreen(query.matches);
     query.addEventListener("change", change);
+
     return () => query.removeEventListener("change", change);
   }, []);
 

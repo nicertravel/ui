@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function TourCard() {
   const [run, setRun] = useState(true);
+
   return (
     <>
       <div className="row">

@@ -8,9 +8,11 @@ import { change, click, getByRole, render } from "../support/render";
 const field = () => {
   const input =
     document.body.querySelector<HTMLInputElement>("input[type='time']");
+
   if (!input) {
     throw new Error("No time field");
   }
+
   return input;
 };
 

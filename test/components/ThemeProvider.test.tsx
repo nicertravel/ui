@@ -17,6 +17,7 @@ import type { ThemeContextValue } from "../../src/contexts/ThemeContext";
 
 let container: HTMLDivElement;
 let root: Root;
+
 /** The context value the last render handed out. */
 const seen: { current?: ThemeContextValue } = {};
 
@@ -25,6 +26,7 @@ function Reader() {
   useEffect(() => {
     seen.current = value;
   });
+
   return null;
 }
 

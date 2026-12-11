@@ -29,12 +29,14 @@ const open = (props: Partial<ComponentProps<typeof Calendar>> = {}) => {
   render(
     <Calendar onChange={onChange} setVisible={setVisible} visible {...props} />
   );
+
   return { onChange, setVisible };
 };
 
 /** The arrows beside the title: the only buttons without a name. */
 const arrows = () => {
   const [back, forward] = queryAllByRole("button", "");
+
   return { back, forward };
 };
 

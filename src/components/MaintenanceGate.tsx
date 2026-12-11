@@ -33,22 +33,28 @@ export default function MaintenanceGate({ apiUrl, children, getToken }: Props) {
     if (!apiUrl) {
       return;
     }
+
     let cancelled = false;
 
     const check = async () => {
       try {
         const token = await getToken?.();
+
         if (getToken && !token) {
           return;
         }
+
         const response = await fetch(
           `${apiUrl.replace(/\/+$/, "")}/config/AppVersion/web`,
           token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
         );
+
         if (!response.ok) {
           return;
         }
+
         const data: unknown = await response.json();
+
         const flag =
           typeof data === "object" &&
           data !== null &&
@@ -56,6 +62,7 @@ export default function MaintenanceGate({ apiUrl, children, getToken }: Props) {
           typeof data.isUnderMaintenance === "boolean"
             ? data.isUnderMaintenance
             : false;
+
         if (!cancelled) {
           setUnderMaintenance(flag);
         }
@@ -66,6 +73,7 @@ export default function MaintenanceGate({ apiUrl, children, getToken }: Props) {
 
     void check();
     const timer = setInterval(() => void check(), POLL_MS);
+
     return () => {
       cancelled = true;
       clearInterval(timer);
