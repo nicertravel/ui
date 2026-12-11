@@ -36,6 +36,7 @@ export const App = () => (
 | `@nicertravel/ui/styles.sass` | Tokens, typography, dark mode, the reset, the icon font and The Seasons and Inter fonts |
 | `@nicertravel/ui/dial-codes.json` | Country dial codes with flags, for phone inputs |
 | `@nicertravel/ui/fonts/<file>` | The Seasons font files (for PDFs and canvases that need a URL) |
+| `@nicertravel/ui/design-system/<file>` | The generated design system for mocks: `kit.js`, `kit.css`, tokens, preview cards and the guidance ([design-system/README.md](design-system/README.md)) |
 
 Components: Actions, AgencyMark, Autocomplete, Button, Calendar, CardInput, Check, DateInput, DetailDrawer, Dialog, Dropdown, EmptyState, ErrorBoundary, FileInput, Grip, Icon, IconButton, MaintenanceGate, Modal, NavButton, NumberInput, Overlay, Paginator, PhoneInput, PriceInput, RadioButton, RangeSlider, Select, Separator, SideNav, SignInCard, Spinner, StatusManager, Switch, Tabs, Tag, TextArea, TextInput, ThemeProvider, ThemeSwitch, TimeInput, Toast, Toggle, Tooltip and Tour.
 
@@ -51,6 +52,7 @@ Everything runs through [Vite+](https://viteplus.dev) (`vp`), configured in [`vi
 | `vp check` | Format check ([Oxfmt](https://oxc.rs/docs/guide/usage/formatter.html)), lint ([Oxlint](https://oxc.rs/docs/guide/usage/linter.html) with [Ultracite](https://www.ultracite.ai) rules) and type check |
 | `vp check --fix` | Format and apply safe lint fixes |
 | `vp pack` | Build `dist/`: one ES module and its bundled type declarations |
+| `vp run design-system` | Build `dist/design-system/` and check it ([design-system/README.md](design-system/README.md)) |
 | `vp test` | Run the unit tests |
 
 Git hooks live in [`.vite-hooks`](.vite-hooks): before a commit, `vp staged` runs `vp check --fix` on the staged files; the commit message must follow Conventional Commits, since releases are picked from it.
