@@ -1193,10 +1193,9 @@ img.ui-image-reveal
     transform: translateY(-3px)
 /* End: FILE UPLOAD */
 
-/* SIGN IN — the portal's and Octopus's: the card inside the brand photo on a
-   desktop, the native app's plain screen on a phone (the wordmark in the
-   upper half, the field at mid screen, the terms and a full-width pill at
-   the bottom). */
+/* SIGN IN — the portal's, Octopus's and id's: the card inside the brand photo
+   on a desktop, the same card full screen on a phone (the logo and welcome
+   at the top, the terms and a full-width button at the bottom). */
 .ui-sign-in
   width: 100%
   height: 100%
@@ -1320,30 +1319,22 @@ img.ui-image-reveal
       > .photo
         display: none
 
+    // A phone shows the desktop card full screen: the logo, the welcome,
+    // the field, and the terms and button at the foot.
     .card
       width: 100%
       border-radius: 0
-      padding: 0 16px calc(16px + env(safe-area-inset-bottom, 0px))
+      padding: calc(24px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px))
 
       .corner
-        top: calc(16px + env(safe-area-inset-top, 0px))
+        top: calc(24px + env(safe-area-inset-top, 0px))
         right: 16px
 
-      .logo,
+      .logo
+        margin-bottom: 48px
+
       h1
-        display: none
-
-      // The upper half, the wordmark centred in it; the terms below grow to
-      // match, so the field lands at mid screen.
-      .wordmark
-        display: flex
-        flex: 1
-        align-items: center
-        justify-content: center
-
-        img
-          width: 171px
-          height: 40px
+        margin-bottom: 32px
 
       // The native field: 48px, radius 8, a hairline border.
       .contact
@@ -1364,23 +1355,12 @@ img.ui-image-reveal
           color: var(--textNormal)
 
       .terms
-        flex: 1
-        display: flex
-        align-items: flex-end
-        justify-content: center
-        margin: 0 0 16px
-        text-align: center
+        margin: auto 0 16px
 
-      // The native pill: pale gold to continue, the brand's dark to sign in.
+      // The desktop button, a thumb's height.
       .ui-button
         height: 56px
         border-radius: 12px
-        background: var(--gold200)
-        color: var(--brandBg)
-
-      &.code-step .ui-button
-        background: var(--brandBg)
-        color: var(--brandHighlight)
 
 // The wordmark is drawn in dark ink; the dark theme turns it light.
 .dark .ui-sign-in .wordmark img
