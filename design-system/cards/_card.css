@@ -1,0 +1,179 @@
+/* Baseline of every design-system card. Tokens only: a card shows the kit,
+   it never adds a look of its own. The card's name renders outside the frame. */
+html,
+body {
+  margin: 0;
+}
+
+body {
+  padding: 20px;
+  background: var(--bgPrimary);
+  color: var(--highlight);
+}
+
+#root,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.label {
+  color: var(--textSoft);
+  min-width: 72px;
+}
+
+.panel {
+  padding: 16px;
+  border: 1px solid var(--borderSoft);
+  border-radius: var(--nicerRadiusM);
+  background: var(--bgPrimary);
+  color: var(--highlight);
+}
+
+/* Foundation cards: fixed rows, so cards.ts can compute each card's height. */
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.swatch > figure,
+.token-value > figure {
+  margin: 0;
+  border-radius: var(--nicerRadiusS);
+  box-shadow: inset 0 0 0 1px var(--borderSoft);
+}
+
+.swatch > figure {
+  height: 40px;
+}
+
+.swatch > span {
+  color: var(--textSoft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.token-table {
+  display: grid;
+  grid-template-columns: 200px repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 32px;
+  grid-template-rows: 16px;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+.token-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding-inline: 4px;
+  border-radius: var(--nicerRadiusS);
+  background: var(--bgPrimary);
+  color: var(--highlight);
+  white-space: nowrap;
+}
+
+.token-value > figure {
+  flex: none;
+  width: 48px;
+  height: 24px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 24px;
+  gap: 8px 16px;
+}
+
+.icon-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.icon-cell > .ui-icon {
+  font-size: 16px;
+}
+
+.grow {
+  flex: 1;
+}
+
+/* Content beside a SideNav, which is fixed at the left edge. */
+.beside-rail {
+  margin-left: 96px;
+}
+
+.placeholder-frame {
+  width: 200px;
+  height: 128px;
+  border-radius: var(--nicerRadiusM);
+}
+
+.placeholder-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+
+.right {
+  text-align: right;
+}
+
+.col.right {
+  align-items: flex-end;
+}
+
+/* DetailDrawer content brings its own padding, its title clear of the X and
+   share buttons, as the portal's drawers do. */
+.drawer-body {
+  padding: 24px;
+}
+
+.drawer-body > h2 {
+  padding-right: 96px;
+}
+
+/* A ui-dropdown list of your own, shown open in place of under its anchor. */
+.open-list > .ui-dropdown {
+  position: relative;
+  top: auto;
+}
+
+/* Open menus float over the page: their row keeps room for them. */
+.open-menus {
+  min-height: 280px;
+  align-items: start;
+}
