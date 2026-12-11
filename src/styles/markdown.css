@@ -1,0 +1,10 @@
+/*
+ * The styles `Markdown` needs: Streamdown's own, and the Tailwind utilities
+ * its markup uses, scoped to `.nicer-streamdown`. Load it once, at the root
+ * of an app that renders Markdown, next to the kit's own styles.
+ *
+ * `streamdown.generated.css` is generated from `streamdown.input.css`:
+ * bunx @tailwindcss/cli@4 -i src/styles/streamdown.input.css -o src/styles/streamdown.generated.css --minify
+ */
+@import "streamdown/styles.css";
+@import "./streamdown.generated.css";
