@@ -45,8 +45,10 @@ export interface SignInCardProps {
    */
   photoSrc?: string;
   step: SignInStep;
-  /** The drawn wordmark. A phone now shows the desktop card instead; kept so
-   *  hosts that pass it keep compiling. */
+  /** On a phone: the native app's plain screen with the wordmark (the
+   *  default), or "card", the desktop card full screen. */
+  phone?: "native" | "card";
+  /** The drawn wordmark a phone shows in the upper half of the screen. */
   wordmarkSrc: string;
 }
 
@@ -88,6 +90,7 @@ export default function SignInCard({
   onSubmit,
   photoSrc = DEFAULT_PHOTO,
   step,
+  phone = "native",
   wordmarkSrc,
 }: SignInCardProps) {
   const onCodeStep = step === "code";
@@ -125,7 +128,7 @@ export default function SignInCard({
 
   return (
     <form
-      className="ui-sign-in"
+      className={phone === "card" ? "ui-sign-in phone-card" : "ui-sign-in"}
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit();
