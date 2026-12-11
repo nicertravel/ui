@@ -9,12 +9,21 @@ import type {
 import { bedLabels } from "./bed-label";
 import RoomRateItem from "./RoomRateItem";
 
-type RoomRate = {
-  product: SegmentDetailRoomOffer;
-  room: SegmentDetailRoomDetails & { id: string };
+type GroupRoom = SegmentDetailRoomDetails & { id: string };
+
+/**
+ * One rate of the room. Generic so the host's callbacks get back its own
+ * product and room objects, not the kit's narrower view of them.
+ */
+type RoomRate<P extends SegmentDetailRoomOffer, R extends GroupRoom> = {
+  product: P;
+  room: R;
 };
 
-interface RoomGroupCardProps {
+interface RoomGroupCardProps<
+  P extends SegmentDetailRoomOffer,
+  R extends GroupRoom,
+> {
   /**
    * Rooms already booked, read from the itinerary: the hotels' placeholder
    * picture stands in for a photo the booking never kept, the guests are
@@ -29,22 +38,22 @@ interface RoomGroupCardProps {
   loadingRoomId: string | null;
   onQuantityChange: (
     roomId: string,
-    product: SegmentDetailRoomOffer,
-    room: SegmentDetailRoomDetails & { id: string },
+    product: P,
+    room: R,
     delta: number
   ) => void;
   onToggleExpand: () => void;
-  onViewMore: (
-    room: SegmentDetailRoomDetails & { id: string },
-    product: SegmentDetailRoomOffer
-  ) => void;
-  rates: RoomRate[];
+  onViewMore: (room: R, product: P) => void;
+  rates: RoomRate<P, R>[];
   roomName: string;
   selectedQuantities: Map<string, number>;
   viewer: "advisor" | "traveler";
 }
 
-export default function RoomGroupCard({
+export default function RoomGroupCard<
+  P extends SegmentDetailRoomOffer,
+  R extends GroupRoom,
+>({
   booked = false,
   rates,
   roomName,
@@ -58,7 +67,7 @@ export default function RoomGroupCard({
   onQuantityChange,
   onViewMore,
   viewer,
-}: RoomGroupCardProps) {
+}: RoomGroupCardProps<P, R>) {
   const firstRoom = rates[0].room;
   const sharedDescription = rates.every(
     ({ room }) => room.description === firstRoom.description
