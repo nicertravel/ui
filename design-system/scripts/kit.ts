@@ -17,6 +17,13 @@ export const buildKit = async (kitCss: string, version: string) => {
   await build({
     alias: {
       "aws-rum-web": path.resolve(root, "design-system/kit/rum-stub.ts"),
+      "react-map-gl/mapbox": path.resolve(
+        root,
+        "design-system/kit/heavy-stub.tsx"
+      ),
+      streamdown: path.resolve(root, "design-system/kit/heavy-stub.tsx"),
+      "swiper/modules": path.resolve(root, "design-system/kit/heavy-stub.tsx"),
+      "swiper/react": path.resolve(root, "design-system/kit/heavy-stub.tsx"),
     },
     clean: false,
     // Ignore the library's own pack block in vite.config.ts.
