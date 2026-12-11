@@ -141,9 +141,14 @@ export * from "./contexts/ThemeContext";
 
 // Utils
 export { default as cards, type CardBrand } from "./utils/cards";
+export * from "./utils/commission-labels";
+export { formatDateRange, formatTime } from "./utils/dates";
 export * from "./utils/haptics";
 export * from "./utils/image-fallbacks";
+export * from "./utils/money";
+export * from "./utils/order-status";
 export * from "./utils/recover-stale-assets";
+export * from "./utils/use-debounce";
 export * from "./utils/use-loaded-image";
 export { initRum, recordError, tagSession } from "./utils/rum";
 export {
