@@ -82,6 +82,66 @@ export const componentExclusions: Exclusion[] = [
       "Part of the trip segment detail; it needs a booking and its price snapshot from the API.",
   },
   {
+    name: "AirDeskNotice",
+    reason:
+      "Part of an order's detail: it tells the advisor what the air desk does with a flight order the API returned.",
+  },
+  {
+    name: "CarEndpoints",
+    reason:
+      "Part of the car rental detail: it needs the pickup and drop-off of a rental from the API.",
+  },
+  {
+    name: "CarHeader",
+    reason:
+      "Part of the car rental detail: it needs a rental offer or segment from the API.",
+  },
+  {
+    name: "FareCard",
+    reason:
+      "Part of the flight detail: it needs a fare option of a flight offer from the API.",
+  },
+  {
+    name: "FareLuggage",
+    reason:
+      "Part of the flight detail: it needs the baggage allowances of a flight offer from the API.",
+  },
+  {
+    name: "FareRules",
+    reason:
+      "Part of the flight detail: it needs the stored fare rules of a flight offer from the API.",
+  },
+  {
+    name: "FlightJourney",
+    reason:
+      "Part of the flight detail: it needs the slices of a flight offer, order or segment from the API.",
+  },
+  {
+    name: "RoomDetailModal",
+    reason:
+      "Part of the hotel detail: it needs a room and its rate from the API, and opens as a dialog.",
+  },
+  {
+    name: "RoomGroupCard",
+    reason:
+      "Part of the hotel detail: it needs a room's rates from the API and the host's selection state.",
+  },
+  {
+    name: "RouteEndsMap",
+    reason:
+      "A Mapbox map of a segment's two ends: the kit build stands Mapbox in with an empty component, so a card would show nothing.",
+  },
+  {
+    name: "SegmentDetailTooltip",
+    reason:
+      "The segment detail's own hover tip for its icon rows; new work uses Tooltip.",
+  },
+  {
+    name: "ShortCommission",
+    reason:
+      "Part of the search result cards: it needs a commission amount computed from an API offer.",
+  },
+  {
     name: "Calendar",
     reason:
       "Legacy: no front-end imports it, and it renders without its .days layout; new work uses CalendarV2.",

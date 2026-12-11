@@ -164,10 +164,10 @@ const offerScheduleKey = (offer: FlightOffer): string =>
     ),
   ].join("~");
 
-export const groupFlightOffers = (
-  offers: readonly FlightOffer[]
-): FlightOffer[][] => {
-  const groups = new Map<string, FlightOffer[]>();
+export const groupFlightOffers = <O extends FlightOffer>(
+  offers: readonly O[]
+): O[][] => {
+  const groups = new Map<string, O[]>();
   for (const offer of offers) {
     const key = offerScheduleKey(offer);
     const bucket = groups.get(key);
