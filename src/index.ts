@@ -51,6 +51,7 @@ export { default as IconButton } from "./components/IconButton";
 
 export { default as MaintenanceGate } from "./components/MaintenanceGate";
 
+export * from "./components/Markdown";
 export * from "./components/Modal";
 export { default as Modal } from "./components/Modal";
 
@@ -145,6 +146,7 @@ export * from "./utils/commission-labels";
 export { formatDateRange, formatTime } from "./utils/dates";
 export * from "./utils/haptics";
 export * from "./utils/image-fallbacks";
+export * from "./utils/mcp-connections";
 export * from "./utils/money";
 export * from "./utils/order-status";
 export * from "./utils/recover-stale-assets";
