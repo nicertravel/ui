@@ -27,6 +27,7 @@ const fieldOf = (text: string) => {
   const label = [...container.querySelectorAll("label")].find(
     (element) => element.textContent === text
   );
+
   return label?.htmlFor ? document.getElementById(label.htmlFor) : null;
 };
 
@@ -89,6 +90,7 @@ describe("TextInput", () => {
     // controlling the input.
     function Host() {
       const [value, setValue] = useState<string | undefined>("Miami");
+
       return (
         <TextInput
           onChange={() => undefined}
@@ -97,6 +99,7 @@ describe("TextInput", () => {
         />
       );
     }
+
     await render(<Host />);
     await act(async () =>
       container.querySelector<HTMLButtonElement>("button.clear")?.click()

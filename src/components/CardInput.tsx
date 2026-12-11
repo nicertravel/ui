@@ -22,6 +22,7 @@ function cardBrand(cleaned: string): CardBrand {
   if (/^4[0-9]{0,15}$/.test(cleaned)) {
     return "visa";
   }
+
   if (
     /^(5[1-5][0-9]{0,14}|2(2[2-9][0-9]{0,12}|[3-6][0-9]{0,13}|7[01][0-9]{0,13}|720[0-9]{0,12}))$/.test(
       cleaned
@@ -29,9 +30,11 @@ function cardBrand(cleaned: string): CardBrand {
   ) {
     return "mastercard";
   }
+
   if (/^3[47][0-9]{0,13}$/.test(cleaned)) {
     return "amex";
   }
+
   if (
     /^(6011|65|64[4-9]|622(1(2[6-9]|[3-9][0-9])|[2-8][0-9]{0,2}|9([01][0-9]|2[0-5])))[0-9]{0,12}$/.test(
       cleaned
@@ -39,6 +42,7 @@ function cardBrand(cleaned: string): CardBrand {
   ) {
     return "discover";
   }
+
   return "unknown";
 }
 

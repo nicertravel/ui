@@ -18,6 +18,7 @@ export const getTripDays = (
   const allTripDays = Array.from<string>({ length: daysDifference });
 
   const currentDate = startDate;
+
   for (let i = 0; i < daysDifference; i += 1) {
     allTripDays[i] = currentDate.toISOString().split("T")[0] as string;
     currentDate.setDate(currentDate.getDate() + 1);

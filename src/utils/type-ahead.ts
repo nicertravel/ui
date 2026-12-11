@@ -23,21 +23,29 @@ export const findTypeAheadMatch = (
   current: number | null
 ): number | null => {
   const typed = searchable(query);
+
   if (!typed) {
     return null;
   }
+
   const texts = labels.map(searchable);
   const letter = typed[0] ?? "";
+
   if ([...typed].every((char) => char === letter)) {
     const start = current === null ? 0 : current + 1;
+
     for (let step = 0; step < texts.length; step += 1) {
       const index = (start + step) % texts.length;
+
       if (texts[index]?.startsWith(letter)) {
         return index;
       }
     }
+
     return null;
   }
+
   const index = texts.findIndex((text) => text.startsWith(typed));
+
   return index === -1 ? null : index;
 };

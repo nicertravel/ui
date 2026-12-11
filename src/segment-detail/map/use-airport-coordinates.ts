@@ -28,29 +28,36 @@ export const useAirportCoordinates = (
   const [resolved, setResolved] = useState<Record<string, AirportCoordinates>>(
     {}
   );
+
   const key = [...new Set(iataCodes)].sort().join(",");
 
   useEffect(() => {
     if (!key) {
       return;
     }
+
     let cancelled = false;
 
     const resolve = async () => {
       const codes = key.split(",");
+
       const entries = await Promise.all(
         codes.map(async (code) => {
           let pending = cache.get(code);
+
           if (!pending) {
             pending = lookup(code).catch(() => null);
             cache.set(code, pending);
           }
+
           return [code, await pending] as const;
         })
       );
+
       if (cancelled) {
         return;
       }
+
       setResolved(
         Object.fromEntries(
           entries.filter(

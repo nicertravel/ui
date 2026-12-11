@@ -134,12 +134,14 @@ export default function Calendar({
                 const isToday = date?.getTime() === now.setHours(0, 0, 0, 0);
                 const isFrom = from && formattedDate === from;
                 const isTo = to && formattedDate === to;
+
                 const isBetween =
                   from &&
                   to &&
                   date &&
                   new Date(from) < date &&
                   date < new Date(to);
+
                 const isOutOfRange =
                   (minDate && date && date < new Date(minDate)) ||
                   (maxDate && date && date > new Date(maxDate));

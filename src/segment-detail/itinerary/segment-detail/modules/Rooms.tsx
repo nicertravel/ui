@@ -33,6 +33,7 @@ export default function Rooms({ label, rooms }: Props) {
       <div className="rooms">
         {rooms.map((room, index) => {
           const guestCount = (room.adults || 0) + (room.children || 0);
+
           return (
             <div className="room" key={`${room.name || "room"}-${index}`}>
               <div>

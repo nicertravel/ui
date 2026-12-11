@@ -46,6 +46,7 @@ it("shows the amount its host sets", () => {
   const { rerender } = render(
     <PriceInput aria-label="Price" defaultValue="2500" />
   );
+
   expect(amount().value).toBe("25.00");
 
   rerender(<PriceInput aria-label="Price" defaultValue="990" />);

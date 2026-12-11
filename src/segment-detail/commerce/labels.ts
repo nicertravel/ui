@@ -34,6 +34,7 @@ export const segmentPurchaseChip = (
   purchase: SegmentPurchaseLike | null | undefined
 ): { icon: string; label: string } | null => {
   const state = segmentPurchaseState(purchase);
+
   return state ? SEGMENT_PURCHASE_CHIPS[state] : null;
 };
 
@@ -63,6 +64,7 @@ const segmentPurchaseState = (
   if (!purchase) {
     return null;
   }
+
   const has = (
     key: "fulfillment" | "reservation",
     ...states: string[]
@@ -71,15 +73,18 @@ const segmentPurchaseState = (
   if (has("reservation", "CANCELLED")) {
     return "CANCELLED";
   }
+
   if (
     has("reservation", "CONFIRMED") ||
     has("fulfillment", "ISSUED", "PARTIALLY_ISSUED")
   ) {
     return "BOOKED";
   }
+
   if (has("reservation", "HELD", "HOLDING")) {
     return "HELD";
   }
+
   // An unpaid checkout expires too, but only a hold had a locator: the
   // segment says the seats went back rather than reading as never booked.
   if (
@@ -89,12 +94,15 @@ const segmentPurchaseState = (
   ) {
     return "HOLD_EXPIRED";
   }
+
   if (purchase.paid) {
     return "PAID";
   }
+
   if (purchase.payOnSite) {
     return "PAY_ON_SITE";
   }
+
   return null;
 };
 
@@ -118,9 +126,11 @@ export const segmentBookingTag = (
   purchase: SegmentPurchaseLike | null | undefined
 ): { label: string; type: ReturnType<typeof getChipType> } | null => {
   const state = segmentPurchaseState(purchase);
+
   if (!state || state === "BOOKED") {
     return null;
   }
+
   return {
     label: SEGMENT_PURCHASE_CHIPS[state].label,
     type: SEGMENT_BOOKING_TAG_TYPES[state],

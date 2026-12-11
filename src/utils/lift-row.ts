@@ -21,6 +21,7 @@ const padded = (copy: HTMLElement, pad: number): HTMLElement => {
   if (pad <= 0) {
     return copy;
   }
+
   const card = document.createElement("div");
   Object.assign(card.style, {
     background: "var(--bgPrimary)",
@@ -30,6 +31,7 @@ const padded = (copy: HTMLElement, pad: number): HTMLElement => {
   });
   card.setAttribute("aria-hidden", "true");
   card.append(copy);
+
   return card;
 };
 
@@ -69,6 +71,7 @@ export const liftRow = (
     zIndex: "2000",
   });
   document.body.append(copy);
+
   if (!still()) {
     copy.animate(
       [
@@ -83,28 +86,35 @@ export const liftRow = (
     follow: (top) => {
       const list = within();
       const half = box.height / 2;
+
       const kept = list
         ? Math.min(Math.max(top, list.top - half), list.bottom - half)
         : top;
+
       copy.style.top = `${kept - pad}px`;
     },
     land: (target) => {
       if (!target || still()) {
         copy.remove();
+
         return;
       }
+
       const row = target.getBoundingClientRect();
+
       const to = {
         height: row.height + pad * 2,
         left: row.left,
         top: row.top - pad,
         width: row.width,
       };
+
       const from = copy.getBoundingClientRect();
       copy.style.top = `${to.top}px`;
       copy.style.left = `${to.left}px`;
       copy.style.scale = "1";
       copy.style.boxShadow = "none";
+
       const settle = copy.animate(
         [
           {
@@ -122,6 +132,7 @@ export const liftRow = (
         ],
         { duration: LAND_MS, easing: EASE_OUT }
       );
+
       settle.onfinish = () => copy.remove();
       settle.oncancel = () => copy.remove();
     },

@@ -2,15 +2,19 @@
 export const recoverStaleAssets = (): void => {
   window.addEventListener("vite:preloadError", (event) => {
     const key = "nicer:asset-reload-at";
+
     try {
       const previous = Number(sessionStorage.getItem(key) || 0);
+
       if (Date.now() - previous < 60_000) {
         return;
       }
+
       sessionStorage.setItem(key, String(Date.now()));
     } catch {
       return; // Do not risk a reload loop if storage is unavailable.
     }
+
     event.preventDefault();
     window.location.reload();
   });
@@ -44,10 +48,13 @@ const AWAY_MS = 30 * 60_000;
  */
 export const reloadOnNewRelease = (): void => {
   const running = runningEntry();
+
   if (!running) {
     return; // Not a Vite build (or a dev server): nothing to compare.
   }
+
   let stale = false;
+
   let hiddenSince =
     document.visibilityState === "hidden" ? Date.now() : undefined;
 
@@ -56,15 +63,19 @@ export const reloadOnNewRelease = (): void => {
 
   const reload = (): void => {
     const key = "nicer:release-reload-at";
+
     try {
       const previous = Number(sessionStorage.getItem(key) || 0);
+
       if (Date.now() - previous < 60_000) {
         return;
       }
+
       sessionStorage.setItem(key, String(Date.now()));
     } catch {
       return; // Do not risk a reload loop if storage is unavailable.
     }
+
     window.location.reload();
   };
 
@@ -72,14 +83,17 @@ export const reloadOnNewRelease = (): void => {
     if (stale) {
       return;
     }
+
     try {
       const response = await fetch("/", {
         cache: "no-store",
         credentials: "same-origin",
       });
+
       if (!response.ok) {
         return;
       }
+
       const served = ENTRY_SCRIPT.exec(await response.text())?.[1];
       stale = Boolean(served) && served !== running;
     } catch {
@@ -97,10 +111,13 @@ export const reloadOnNewRelease = (): void => {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       hiddenSince = Date.now();
+
       return;
     }
+
     const wasAway = awayLongEnough();
     hiddenSince = undefined;
+
     if (wasAway) {
       void check().then(() => {
         if (stale) {

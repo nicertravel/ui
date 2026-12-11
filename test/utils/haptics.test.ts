@@ -12,12 +12,14 @@ import { haptic } from "../../src/utils/haptics";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1";
+
 // iPadOS and desktop Safari send the same Mac user agent.
 const MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Safari/605.1.15";
 
 // The switches the iOS path toggled, read off the change events they fire.
 const toggled: HTMLInputElement[] = [];
+
 const recordToggle = (event: Event) => {
   if (event.target instanceof HTMLInputElement) {
     toggled.push(event.target);

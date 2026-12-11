@@ -27,6 +27,7 @@ export default function TimeInput({
   maxTime = "23:59",
 }: TimeInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+
   const [meridian, setMeridian] = useState<Meridian>(
     getAmPmTime(defaultTime).meridian
   );
@@ -70,12 +71,14 @@ export default function TimeInput({
 
       return `${String(hour).padStart(2, "0")}:${minutes || "00"}`;
     }
+
     let value = e.target.value;
 
     //max min time validations
     if (Number(value.split(":")?.[0]) >= 12) {
       setMeridian("PM");
     }
+
     if (Number(value.split(":")?.[0]) < 12) {
       setMeridian("AM");
     }

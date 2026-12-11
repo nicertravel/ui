@@ -30,6 +30,7 @@ const toPlace = (point?: AirportPoint | null): RoutePlace | null => {
     typeof point?.latitude === "string"
       ? Number.parseFloat(point.latitude)
       : point?.latitude;
+
   const longitude =
     typeof point?.longitude === "string"
       ? Number.parseFloat(point.longitude)
@@ -55,6 +56,7 @@ export const legsFromPairs = (airports: AirportPoint[]): RouteLeg[] =>
     if (index % 2 === 1) {
       return [];
     }
+
     const from = toPlace(airport);
     const to = toPlace(airports[index + 1]);
 
@@ -75,6 +77,7 @@ export const greatCircle = (
   const longitude1 = toRadians(from.longitude);
   const latitude2 = toRadians(to.latitude);
   const longitude2 = toRadians(to.longitude);
+
   const distance =
     2 *
     Math.asin(
@@ -95,27 +98,34 @@ export const greatCircle = (
 
   const points: [number, number][] = [];
   let previous: number | null = null;
+
   for (let step = 0; step <= steps; step += 1) {
     const fraction = step / steps;
     const a = Math.sin((1 - fraction) * distance) / Math.sin(distance);
     const b = Math.sin(fraction * distance) / Math.sin(distance);
+
     const x =
       a * Math.cos(latitude1) * Math.cos(longitude1) +
       b * Math.cos(latitude2) * Math.cos(longitude2);
+
     const y =
       a * Math.cos(latitude1) * Math.sin(longitude1) +
       b * Math.cos(latitude2) * Math.sin(longitude2);
+
     const z = a * Math.sin(latitude1) + b * Math.sin(latitude2);
 
     let longitude = toDegrees(Math.atan2(y, x));
+
     if (previous !== null) {
       while (longitude - previous > 180) {
         longitude -= 360;
       }
+
       while (longitude - previous < -180) {
         longitude += 360;
       }
     }
+
     previous = longitude;
     points.push([longitude, toDegrees(Math.atan2(z, Math.hypot(x, y)))]);
   }
@@ -176,6 +186,7 @@ const bowRight = (points: [number, number][]): [number, number][] => {
 
   return points.map(([longitude, latitude], index) => {
     const bow = Math.sin((Math.PI * index) / (points.length - 1)) * BOW;
+
     return [longitude + up * bow, latitude - across * bow];
   });
 };
@@ -204,6 +215,7 @@ const readToken = (name: string, fallback: string): string => {
   if (typeof document === "undefined") {
     return fallback;
   }
+
   const value = getComputedStyle(document.body).getPropertyValue(name).trim();
 
   return value || fallback;
@@ -218,11 +230,13 @@ const readToken = (name: string, fallback: string): string => {
  */
 export function FlightRouteLayer({ legs }: { legs: RouteLeg[] }) {
   const [theme] = useContext(ThemeContext);
+
   // The token's value changes with the theme, so the theme keys the read.
   const color = useMemo(
     () => readToken("--flightDark", theme === "dark" ? "#B8E5CF" : "#104028"),
     [theme]
   );
+
   // Keyed on the legs' content: hosts rebuild the array on every render.
   const key = JSON.stringify(legs);
   const data = useMemo(() => routeFeatures(JSON.parse(key)), [key]);
@@ -230,6 +244,7 @@ export function FlightRouteLayer({ legs }: { legs: RouteLeg[] }) {
   if (legs.length === 0) {
     return null;
   }
+
   const hasSelection = legs.some((leg) => leg.selected === true);
 
   return (

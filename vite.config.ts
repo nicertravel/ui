@@ -60,6 +60,11 @@ export default defineConfig({
       "anti-slop/require-safety-comment-for-type-assertion": "off",
 
       // --- Debt: legacy hits per rule ----------------------------------------
+      // New in Ultracite 8.
+      "anti-slop/no-array-filter-map": "off", // 7
+      "promise/always-return": "off", // 4
+      "promise/catch-or-return": "off", // 1
+      "typescript/no-unsafe-class-instance-assignment": "off", // 2
       // Type-aware rules (`options.typeAware`).
       "typescript/strict-boolean-expressions": "off", // 182
       "typescript/no-confusing-void-expression": "off", // 104

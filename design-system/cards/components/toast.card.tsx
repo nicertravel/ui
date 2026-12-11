@@ -6,6 +6,7 @@ import { useContext, useState } from "react";
 export default function ToastCard() {
   const setStatus = useContext(StatusContext);
   const [shown, setShown] = useState(true);
+
   return (
     <div className="row">
       {(["success", "error", "warning", "info"] as const).map((type) => (

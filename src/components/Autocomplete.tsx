@@ -46,6 +46,7 @@ export default function Autocomplete<T>({
   ...rest
 }: AutocompleteProps<T>) {
   const [dropdownShown, setDropdownShown] = useState<boolean>(false);
+
   const [defaultOptionsDropdownShown, setDefaultOptionsDropdownShown] =
     useState<boolean>(false);
 
@@ -58,6 +59,7 @@ export default function Autocomplete<T>({
           if (clearable) {
             onInputChange?.("");
           }
+
           onClear?.();
           setDropdownShown(false);
           setDefaultOptionsDropdownShown(true);
@@ -79,6 +81,7 @@ export default function Autocomplete<T>({
     if (!option) {
       return;
     }
+
     onSelectOption?.(option);
 
     if (!rest.multiple) {
@@ -104,6 +107,7 @@ export default function Autocomplete<T>({
           if (!inputValue) {
             setDefaultOptionsDropdownShown(true);
           }
+
           onFocus?.(e);
         }}
         onInput={handleInput}

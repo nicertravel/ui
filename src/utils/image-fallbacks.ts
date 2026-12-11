@@ -38,11 +38,15 @@ const isRound = (element: Element | null): boolean => {
   if (!element) {
     return false;
   }
+
   const radius = getComputedStyle(element).borderTopLeftRadius;
+
   if (radius.endsWith("%")) {
     return Number.parseFloat(radius) >= 50;
   }
+
   const { height, width } = element.getBoundingClientRect();
+
   return width > 0 && Number.parseFloat(radius) * 2 >= Math.min(width, height);
 };
 
@@ -55,15 +59,19 @@ const isImageKind = (value: string | null | undefined): value is ImageKind =>
  */
 const kindOf = (image: HTMLImageElement): ImageKind => {
   const own = image.getAttribute(IMAGE_KIND_ATTRIBUTE);
+
   if (isImageKind(own)) {
     return own;
   }
+
   if (isRound(image) || isRound(image.parentElement)) {
     return "avatar";
   }
+
   const held = image
     .closest(`[${IMAGE_KIND_ATTRIBUTE}]`)
     ?.getAttribute(IMAGE_KIND_ATTRIBUTE);
+
   return isImageKind(held) ? held : "photo";
 };
 
@@ -83,13 +91,17 @@ const showFallback = (image: HTMLImageElement): void => {
 
 const onImageEvent = (event: Event): void => {
   const image = event.target;
+
   if (!(image instanceof HTMLImageElement) || image.src === FALLBACK_SRC) {
     return;
   }
+
   if (event.type === "error" || isPlaceholderPixel(image)) {
     showFallback(image);
+
     return;
   }
+
   // The same element now shows a real photo (its src changed); one that
   // waits for its pixels (.ui-image-reveal) may now show.
   image.removeAttribute(FALLBACK_ATTRIBUTE);
@@ -106,6 +118,7 @@ const onImageEvent = (event: Event): void => {
 export const installImageFallbacks = (): (() => void) => {
   document.addEventListener("error", onImageEvent, true);
   document.addEventListener("load", onImageEvent, true);
+
   return () => {
     document.removeEventListener("error", onImageEvent, true);
     document.removeEventListener("load", onImageEvent, true);

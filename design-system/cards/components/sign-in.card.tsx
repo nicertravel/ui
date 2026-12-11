@@ -10,6 +10,7 @@ import photo from "../../../src/assets/lodging-placeholder.jpg";
 export default function SignInCardCard() {
   const [method, setMethod] = useState<SignInMethod>("email");
   const [email, setEmail] = useState("");
+
   return (
     <SignInCard
       email={email}

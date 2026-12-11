@@ -43,10 +43,12 @@ const PEOPLE_LABELS: Record<string, [one: string, many: string]> = {
 const peopleLabel = (participants: Order["participants"]): string => {
   const roles = new Set(participants.map((participant) => participant.role));
   const [role] = roles;
+
   const [one, many] =
     roles.size === 1 && role && PEOPLE_LABELS[role]
       ? PEOPLE_LABELS[role]
       : ["Person", "People"];
+
   return participants.length === 1 ? one : `${many} · ${participants.length}`;
 };
 
@@ -67,6 +69,7 @@ const bookingReferences = (
   forTraveler: boolean
 ): Reference[] => {
   const references: Reference[] = order ? airlineCodes(order) : [];
+
   for (const item of order?.fulfillment?.items ?? []) {
     if (item.kind === "HOTEL_CONFIRMATION") {
       references.push({
@@ -74,6 +77,7 @@ const bookingReferences = (
         label: "Confirmation number",
       });
     }
+
     if (item.kind === "VOUCHER") {
       references.push({
         code: item.voucherReference,
@@ -83,29 +87,37 @@ const bookingReferences = (
             : "Voucher",
       });
     }
+
     if (item.kind === "POLICY") {
       references.push({ code: item.policyNumber, label: "Policy number" });
     }
   }
+
   if (
     order?.productSnapshot.kind === "CAR_RENTAL" ||
     !(forTraveler && references.length > 0)
   ) {
     const agency = [order?.reservation?.providerLocator, ...locators];
+
     const label =
       order?.productType === "FLIGHT" ? BOOKING_ID_LABEL : "Booking reference";
+
     for (const code of agency) {
       if (code) {
         references.push({ code, label });
       }
     }
   }
+
   const seen = new Set<string>();
+
   return references.filter((reference) => {
     if (seen.has(reference.code)) {
       return false;
     }
+
     seen.add(reference.code);
+
     return true;
   });
 };
@@ -127,8 +139,10 @@ export default function BookingDetails({
 }: Props) {
   const hold = useTimeLeft(holdExpiresAt);
   const isFlight = order?.productType === "FLIGHT";
+
   const paymentRequired =
     isFlight && order.checkoutIntent === "BOOK" && order.status === "HELD";
+
   const participants = order?.participants ?? [];
   const references = bookingReferences(order, locators, forTraveler);
   // An agency that runs its own air desk: its advisors write there for a

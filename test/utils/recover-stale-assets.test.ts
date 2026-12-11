@@ -25,6 +25,7 @@ beforeAll(() => {
       };
     };
   };
+
   jsdom.virtualConsole.on("jsdomError", (error) => {
     if (error.message.includes("navigation")) {
       reloads += 1;
@@ -50,6 +51,7 @@ afterEach(() => {
 const chunkFails = () => {
   const event = new Event("vite:preloadError", { cancelable: true });
   window.dispatchEvent(event);
+
   return event.defaultPrevented;
 };
 

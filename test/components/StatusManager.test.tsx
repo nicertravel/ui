@@ -15,6 +15,7 @@ import {
 /** A screen that reports the outcome of saving, as the apps do. */
 function SaveButton() {
   const setStatus = useContext(StatusContext);
+
   return (
     <button
       onClick={() => setStatus({ description: "Trip saved", type: "success" })}

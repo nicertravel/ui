@@ -17,6 +17,7 @@ const page = (currentPage: number) => {
     onPageChange: vi.fn(),
     onPrevPage: vi.fn(),
   };
+
   render(
     <Paginator
       currentPage={currentPage}
@@ -26,12 +27,14 @@ const page = (currentPage: number) => {
       {...handlers}
     />
   );
+
   return handlers;
 };
 
 /** The back and forward arrows: the only buttons without a name. */
 const arrows = () => {
   const [back, forward] = queryAllByRole("button", "") as HTMLButtonElement[];
+
   return { back, forward };
 };
 

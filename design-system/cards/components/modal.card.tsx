@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function ModalCard() {
   const [visible, setVisible] = useState(true);
+
   return (
     <Modal
       button={{ buttonType: "primary", label: "Save", size: "l" }}

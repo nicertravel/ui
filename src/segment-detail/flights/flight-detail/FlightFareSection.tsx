@@ -34,6 +34,7 @@ const rulesFromPolicies = (
 ): SegmentDetailFlightRules | null => {
   const rule = (kind: "CANCELLATION" | "CHANGE") => {
     const policy = policies?.find((item) => item.kind === kind);
+
     return {
       allowed: policy?.allowed ?? null,
       deadline: policy?.deadline ?? null,
@@ -42,6 +43,7 @@ const rulesFromPolicies = (
       summary: null,
     };
   };
+
   return policies?.some(
     ({ kind }) => kind === "CANCELLATION" || kind === "CHANGE"
   )
@@ -67,9 +69,13 @@ export default function FlightFareSection({
   const filedRules = segment.fareRules ?? [];
   const luggage = storedLuggageGroups(segment);
 
-  if (
-    !(brand || features.length || rules || filedRules.length || luggage.length)
-  ) {
+  if (!(
+    brand ||
+    features.length ||
+    rules ||
+    filedRules.length ||
+    luggage.length
+  )) {
     return null;
   }
 

@@ -10,6 +10,7 @@ const TYPES = [
   "negative",
   "disabled",
 ] as const;
+
 const LABELS = {
   default: "Draft",
   disabled: "Expired",
@@ -20,6 +21,7 @@ const LABELS = {
 
 export default function TagsCard() {
   const anchor = useRef<HTMLSpanElement>(null);
+
   return (
     <>
       <div className="row">

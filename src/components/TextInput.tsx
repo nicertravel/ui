@@ -27,9 +27,11 @@ export default function TextInput({
   ...rest
 }: TextInputProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
+
   // While it loads, the spinner has the X's place.
   const clearable =
     onClear !== undefined && !isLoading && String(rest.value ?? "") !== "";
+
   // The label names its field for assistive technology and getByLabelText.
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -68,6 +70,7 @@ export default function TextInput({
           onClick={() => {
             const input = wrapperRef.current?.querySelector("input");
             onClear();
+
             if (input) {
               // A host that empties its value to `undefined` stops
               // controlling the input, which would keep the old text.

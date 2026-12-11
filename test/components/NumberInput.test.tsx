@@ -12,6 +12,7 @@ const field = () => queryAllByRole("textbox")[0] as HTMLInputElement;
 /** The minus and plus buttons: the only buttons without a name. */
 const steppers = () => {
   const [less, more] = queryAllByRole("button", "");
+
   return { less: less as HTMLElement, more: more as HTMLElement };
 };
 

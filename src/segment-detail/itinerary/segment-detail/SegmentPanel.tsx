@@ -26,6 +26,7 @@ export default function SegmentPanel({
   const photos = (segment.images ?? [])
     .map((image) => image.url)
     .filter((url): url is string => Boolean(url));
+
   const cover = photos.length > 0 || placeholder;
 
   return (

@@ -34,6 +34,7 @@ export default function HotelPropertyHeader({
   stars,
 }: Props) {
   const [descriptionOpen, setDescriptionOpen] = useState(false);
+
   // Measured on the text, not the markup: the copy is provider HTML.
   const isLongDescription =
     (description ?? "").replace(/<[^>]*>/g, "").trim().length >

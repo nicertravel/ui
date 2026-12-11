@@ -20,10 +20,12 @@ export const segmentBooking = (
 ) => {
   const items = purchase?.items ?? [];
   const booked = items.filter((item) => BOOKED.includes(item.reservation));
+
   const heldOrderId =
     booked.find((item) => ON_HOLD.includes(item.reservation))?.orderId ?? null;
 
   const orderId = heldOrderId ?? booked[0]?.orderId ?? undefined;
+
   const locators = [
     ...new Set(
       items
@@ -31,6 +33,7 @@ export const segmentBooking = (
         .filter((reference): reference is string => Boolean(reference))
     ),
   ];
+
   const status = segmentPurchaseChip(purchase);
 
   return {
@@ -75,6 +78,7 @@ export default function SegmentBookingDetails({
   const booking = segmentBooking(purchase);
   // An order recorded by hand has no checkout to read the hold from.
   const detail = order && !("entryMethod" in order) ? order : undefined;
+
   const holdExpiresAt = booking.heldOrderId
     ? detail?.productType === "FLIGHT"
       ? detail.reservation.paymentDeadline

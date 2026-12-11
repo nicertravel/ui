@@ -4,8 +4,10 @@ import styled from "styled-components";
 
 /** Commit the page turn past this; anything less springs back. */
 const SWIPE_COMMIT_PX = 60;
+
 /** Dragging past either end moves at a third — the classic edge rubber. */
 const EDGE_RESISTANCE = 3;
+
 /** Movement below this stays undecided — could still be a vertical scroll. */
 const INTENT_PX = 8;
 
@@ -48,9 +50,11 @@ export default function SwipeGallery({
   const onTouchMove = (event: React.TouchEvent) => {
     const from = start.current;
     const touch = event.touches[0];
+
     if (!(from && touch)) {
       return;
     }
+
     const dx = touch.clientX - from.x;
     const dy = touch.clientY - from.y;
 
@@ -59,10 +63,13 @@ export default function SwipeGallery({
       if (Math.abs(dx) < INTENT_PX && Math.abs(dy) < INTENT_PX) {
         return;
       }
+
       if (Math.abs(dy) > Math.abs(dx)) {
         start.current = null;
+
         return;
       }
+
       horizontal.current = true;
     }
 
@@ -74,8 +81,10 @@ export default function SwipeGallery({
   const onTouchEnd = () => {
     if (!(start.current && horizontal.current)) {
       start.current = null;
+
       return;
     }
+
     start.current = null;
 
     if (drag < -SWIPE_COMMIT_PX && activeIndex < length - 1) {
@@ -83,6 +92,7 @@ export default function SwipeGallery({
     } else if (drag > SWIPE_COMMIT_PX && activeIndex > 0) {
       onChange(activeIndex - 1);
     }
+
     // Same render as the index change: the track animates from where the
     // finger left it to the new resting offsets.
     setSettling(true);

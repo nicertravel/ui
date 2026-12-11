@@ -35,22 +35,28 @@ const scrollForRoom = (
 ): number => {
   const box = clippers.find((clipper) => {
     const { overflowY } = getComputedStyle(clipper);
+
     return (
       (overflowY === "auto" || overflowY === "scroll") &&
       clipper.scrollHeight > clipper.clientHeight
     );
   });
+
   if (!box) {
     return 0;
   }
+
   const spare = box.scrollHeight - box.clientHeight - box.scrollTop;
   const headroom = rect.top - box.getBoundingClientRect().top - SCREEN_MARGIN;
   const by = Math.floor(Math.min(wanted, spare, headroom));
+
   if (by <= 0) {
     return 0;
   }
+
   const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   box.scrollBy({ behavior: still ? "auto" : "smooth", top: by });
+
   return by;
 };
 
@@ -66,6 +72,7 @@ const arrive = (list: HTMLElement, over: boolean) => {
   ) {
     return;
   }
+
   list.animate(
     [
       { opacity: 0, transform: `translateY(${over ? 6 : -6}px)` },
@@ -90,6 +97,7 @@ const anchorInSight = (
   let bottom = Math.min(rect.bottom, window.innerHeight);
   let left = Math.max(rect.left, 0);
   let right = Math.min(rect.right, window.innerWidth);
+
   for (const box of clippers) {
     const clip = box.getBoundingClientRect();
     top = Math.max(top, clip.top);
@@ -97,10 +105,13 @@ const anchorInSight = (
     left = Math.max(left, clip.left);
     right = Math.min(right, clip.right);
   }
+
   if (bottom - top < rect.height / 2 || right <= left) {
     return false;
   }
+
   const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+
   return !hit || anchor.contains(hit) || list.contains(hit);
 };
 
@@ -181,6 +192,7 @@ export default function Dropdown<T>({
   const [query, setQuery] = useState("");
   const searchable = search !== undefined;
   const wanted = folded(query.trim());
+
   const shown = wanted
     ? options.filter((option) =>
         folded(`${option.label} ${option.description ?? ""}`).includes(wanted)
@@ -192,15 +204,19 @@ export default function Dropdown<T>({
       if (listRef.current?.contains(e.target as Node)) {
         return;
       }
+
       // Don't close when the click happens on the anchor that opened the
       // dropdown (e.g. clicking the Autocomplete input shouldn't close it
       // mid-open). The anchor owns its own visibility logic.
       if (anchorEl?.current?.contains(e.target as Node)) {
         return;
       }
+
       setVisible(false);
     };
+
     document.body.addEventListener("click", handleBodyClick);
+
     return () => document.body.removeEventListener("click", handleBodyClick);
   }, [anchorEl]);
 
@@ -222,16 +238,19 @@ export default function Dropdown<T>({
     // The boxes that can scroll or clip the anchor out of sight (a modal's
     // body, a drawer, a table), found once: they don't change while open.
     const clippers: HTMLElement[] = [];
+
     for (
       let box = anchorEl.current.parentElement;
       box && box !== document.body;
       box = box.parentElement
     ) {
       const { overflowX, overflowY } = getComputedStyle(box);
+
       if (`${overflowX} ${overflowY}` !== "visible visible") {
         clippers.push(box);
       }
     }
+
     // The height its styles let it reach and its borders, read while no
     // height of its own overrides them, and again when the screen resizes
     // (its styles' height is part of the screen's) or its classes change
@@ -241,11 +260,14 @@ export default function Dropdown<T>({
     let borders = 0;
     let ownMax = "";
     let measuredClasses = "";
+
     const measure = () => {
       const list = listRef.current;
+
       if (!list) {
         return;
       }
+
       measuredClasses = list.className;
       const scrolled = list.scrollTop;
       list.style.maxHeight = "";
@@ -258,6 +280,7 @@ export default function Dropdown<T>({
       list.style.maxHeight = ownMax;
       list.scrollTop = scrolled;
     };
+
     measure();
     window.addEventListener("resize", measure);
 
@@ -265,6 +288,7 @@ export default function Dropdown<T>({
       if (anchorEl.current && listRef.current) {
         const r = anchorEl.current.getBoundingClientRect();
         const list = listRef.current;
+
         // Its anchor scrolled out of its box or under a sticky header: the
         // list closes, as a native select's does. Only once it was seen, so
         // a select clicked at its very edge still opens.
@@ -272,16 +296,20 @@ export default function Dropdown<T>({
           seen = true;
         } else if (seen) {
           setVisible(false);
+
           return;
         }
+
         // A picker narrower than its rows (the flight origin box) gets a
         // wider list, kept inside the viewport.
         const width = Math.min(
           Math.max(r.width, MIN_LIST_WIDTH),
           window.innerWidth - 32
         );
+
         const endAligned =
           alignEnd && r.left + r.width / 2 > window.innerWidth / 2;
+
         list.style.left = `${
           endAligned
             ? Math.max(16, r.right - width)
@@ -294,11 +322,14 @@ export default function Dropdown<T>({
         // side of the anchor, never below a few rows.
         const below = window.innerHeight - r.bottom - SCREEN_MARGIN;
         const above = r.top - SCREEN_MARGIN;
+
         if (list.className !== measuredClasses) {
           measure();
         }
+
         // Its rows' whole height, as far as its styles let it grow.
         const height = Math.min(list.scrollHeight + borders, styledMax);
+
         if (over === undefined) {
           // Under the anchor, unless it doesn't fit there and the screen
           // has more room over it. In a form it stays under: over it, it
@@ -308,6 +339,7 @@ export default function Dropdown<T>({
           if (inForm) {
             const made =
               height > below ? scrollForRoom(r, clippers, height - below) : 0;
+
             over = below + made < MIN_LIST_HEIGHT && above > below;
           } else {
             over = height > below && above > below;
@@ -316,26 +348,33 @@ export default function Dropdown<T>({
           // Scrolled until its side is too small: it moves to the other
           // side once that one has clearly more room.
           const [here, there] = over ? [above, below] : [below, above];
+
           if (there > here + FLIP_MARGIN) {
             over = !over;
           }
         }
+
         const room = over ? above : below;
         const max = height > room ? `${Math.max(room, MIN_LIST_HEIGHT)}px` : "";
+
         // Set only when it changes, so the rows keep where they're scrolled.
         if (max !== ownMax) {
           ownMax = max;
           list.style.maxHeight = max;
         }
+
         // Over it, its bottom on the anchor's top: a search narrowing the
         // rows shortens it upward and the search, last, stays in place.
         const side = over ? "over" : "under";
+
         if (list.dataset.side !== side) {
           list.dataset.side = side;
           arrive(list, over);
         }
+
         list.style.top = `${over ? r.top - list.offsetHeight : r.bottom}px`;
       }
+
       frameId = requestAnimationFrame(track);
     };
 
@@ -352,58 +391,76 @@ export default function Dropdown<T>({
     if (!(visible && (typeAhead || searchable))) {
       return undefined;
     }
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
+
       if (event.key === "Escape") {
         setVisible(false);
+
         return;
       }
+
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
+
         if (shown.length === 0) {
           return;
         }
+
         const step = event.key === "ArrowDown" ? 1 : -1;
         // From nothing, down is the first option and up the last; both wrap.
         const from = active ?? (step > 0 ? -1 : shown.length);
         setActive((from + step + shown.length) % shown.length);
+
         return;
       }
+
       if (event.key === "Enter") {
         // Picks instead of submitting the form the field sits in.
         if (active !== null && shown[active]) {
           event.preventDefault();
           onSelect?.(shown[active]?.value);
         }
+
         return;
       }
+
       // With a search field, what is typed goes into it.
       if (searchable || event.key.length !== 1) {
         return;
       }
+
       const now = Date.now();
+
       const query =
         now - typed.current.at > TYPE_AHEAD_RESET_MS
           ? event.key
           : typed.current.query + event.key;
+
       // A lone space still presses the focused button.
       if (!query.trim()) {
         return;
       }
+
       event.preventDefault();
       typed.current = { at: now, query };
+
       const match = findTypeAheadMatch(
         options.map((option) => option.label),
         query,
         active
       );
+
       if (match !== null) {
         setActive(match);
       }
     };
+
     document.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
@@ -426,11 +483,13 @@ export default function Dropdown<T>({
       setQuery("");
     } else if (searchable) {
       const frame = requestAnimationFrame(() => searchRef.current?.focus());
+
       return () => {
         cancelAnimationFrame(frame);
         setActive(null);
       };
     }
+
     return () => setActive(null);
   }, [searchable, visible]);
 
@@ -441,24 +500,30 @@ export default function Dropdown<T>({
     if (!visible) {
       return undefined;
     }
+
     const chosen = options.findIndex(
       (option) =>
         option.value !== undefined &&
         Boolean(selectedOptions?.includes(option.value))
     );
+
     if (chosen === -1) {
       return undefined;
     }
+
     const frame = requestAnimationFrame(() => {
       const list = listRef.current;
+
       const row = list?.querySelector<HTMLElement>(
         `[data-option-index="${chosen}"]`
       );
+
       if (list && row) {
         list.scrollTop =
           row.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
       }
     });
+
     return () => cancelAnimationFrame(frame);
   }, [visible]);
 

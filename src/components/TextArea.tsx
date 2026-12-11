@@ -33,9 +33,11 @@ export default function TextArea({
   const shown = rest.value ?? text;
   useLayoutEffect(() => {
     const area = areaRef.current;
+
     if (!(autoGrow && area)) {
       return;
     }
+
     area.style.height = "auto";
     const edges = area.offsetHeight - area.clientHeight;
     area.style.height = `${area.scrollHeight + edges}px`;

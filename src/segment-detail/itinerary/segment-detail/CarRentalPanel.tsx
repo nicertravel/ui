@@ -40,6 +40,7 @@ export default function CarRentalPanel({
   // The specs the selection flow stores with the segment; absent on manual
   // segments.
   const metadata = segment.metadata ?? {};
+
   const details =
     segment.details &&
     segment.details !== title &&

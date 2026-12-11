@@ -32,9 +32,11 @@ export const getChipType = (status: OrderStatus): ChipType => {
   if (status === "BOOKED") {
     return "positive";
   }
+
   if (status === "NEEDS_ATTENTION" || status === "FAILED") {
     return "negative";
   }
+
   if (
     status === "HOLDING" ||
     status === "PAYMENT_PROCESSING" ||
@@ -43,8 +45,10 @@ export const getChipType = (status: OrderStatus): ChipType => {
   ) {
     return "warning";
   }
+
   if (status === "CANCELLED" || status === "EXPIRED") {
     return "disabled";
   }
+
   return "default";
 };

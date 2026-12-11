@@ -11,6 +11,7 @@ import type { ImageKind } from "../../kit";
 import { usePhoneLayout } from "../use-phone-layout";
 
 const SLIDE_MS = 320;
+
 // Past this, dots stop being readable — the counter carries the position.
 const MAX_DOTS = 10;
 
@@ -77,12 +78,14 @@ export default function GalleryViewer({
   const items: GalleryPhoto[] = photos.map((photo) =>
     typeof photo === "string" ? { id: photo, imageUri: photo } : photo
   );
+
   const count = items.length;
 
   // Swiper's loop moves slides as it tears down and reports that as a
   // slide change; passed on, it handed the host an index again and the
   // viewer reopened at once. Once closed, it reports nothing more.
   const closed = useRef(false);
+
   const close = () => {
     closed.current = true;
     onClose();
@@ -112,12 +115,15 @@ export default function GalleryViewer({
       if (disableKeys) {
         return;
       }
+
       if (event.key === "Escape") {
         close();
       }
+
       if (event.key === "ArrowLeft") {
         go(-1);
       }
+
       if (event.key === "ArrowRight") {
         go(1);
       }
@@ -201,6 +207,7 @@ export default function GalleryViewer({
               if (closed.current || instance.destroyed) {
                 return;
               }
+
               onIndexChange(instance.realIndex);
             }}
             onSwiper={setSwiper}

@@ -59,6 +59,7 @@ const limitsText = (
     weight ? weightText(weight) : null,
     size ? sizeText(size) : null,
   ].filter((limit): limit is string => limit !== null);
+
   return limits.length
     ? `up to ${limits.join(" and ")}${each ? " each" : ""}`
     : null;
@@ -67,6 +68,7 @@ const limitsText = (
 /** The airline's capitals read as a sentence: "PERSONAL ITEM" → "Personal item". */
 export const sentence = (text: string): string => {
   const lower = text.trim().toLowerCase();
+
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 };
 
@@ -76,14 +78,19 @@ const capitalize = (text: string): string =>
 /** "1 bag, up to 10 kg and 118 linear cm", "Not included". */
 const allowanceText = (bag: Allowance): string => {
   const note = bag.description ? ` (${sentence(bag.description)})` : "";
+
   if (bag.pieces === null) {
     const limits = limitsText(bag.weight, bag.size, false);
+
     return limits ? `${capitalize(limits)} in total${note}` : `Included${note}`;
   }
+
   if (bag.pieces === 0) {
     return "Not included";
   }
+
   const limits = limitsText(bag.weight, bag.size, bag.pieces > 1);
+
   return `${bag.pieces} ${bag.pieces === 1 ? "bag" : "bags"}${limits ? `, ${limits}` : ""}${note}`;
 };
 
@@ -93,14 +100,17 @@ const pieceName = (piece: number): string =>
 /** "First extra bag $100.80", "Every extra bag $62.00", "Third and later $150.00 each". */
 const chargeText = (charge: SegmentDetailBaggageCharge): string => {
   const price = formatMinor(charge.price.amountMinor, charge.price.currency);
+
   if (charge.firstPiece === charge.lastPiece) {
     return `${pieceName(charge.firstPiece)} extra bag ${price}`;
   }
+
   if (charge.lastPiece >= EVERY_PIECE) {
     return charge.firstPiece === 1
       ? `Every extra bag ${price}`
       : `${pieceName(charge.firstPiece)} extra bag and later ${price} each`;
   }
+
   return `Extra bags ${charge.firstPiece} to ${charge.lastPiece} ${price} each`;
 };
 
@@ -116,10 +126,12 @@ const sliceLines = (
     (bag) =>
       bag.type === "CARRY_ON" && segmentReferences.has(bag.segmentReference)
   );
+
   const checked = allowances.filter(
     (bag) =>
       bag.type === "CHECKED" && segmentReferences.has(bag.segmentReference)
   );
+
   const extra = charges
     .filter(
       (charge) =>
@@ -129,7 +141,9 @@ const sliceLines = (
         )
     )
     .sort((a, b) => a.firstPiece - b.firstPiece);
+
   const lines: LuggageLine[] = [];
+
   if (carryOn.length) {
     lines.push({
       kind: "carryOn",
@@ -137,6 +151,7 @@ const sliceLines = (
       values: unique(carryOn.map(allowanceText)),
     });
   }
+
   lines.push({
     kind: "checked",
     label: "Checked",
@@ -144,13 +159,16 @@ const sliceLines = (
       ? unique(checked.map(allowanceText))
       : ["Not reported by the airline"],
   });
+
   if (extra.length) {
     const limits = unique(
       extra.flatMap((charge) => {
         const text = limitsText(charge.weight, charge.size, true);
+
         return text ? [capitalize(text)] : [];
       })
     );
+
     lines.push({
       kind: "extra",
       label: "Extra bags",
@@ -160,6 +178,7 @@ const sliceLines = (
       ],
     });
   }
+
   return lines;
 };
 
@@ -174,6 +193,7 @@ export const passengerLuggage = (
   charges: readonly SegmentDetailBaggageCharge[]
 ): PassengerLuggage[] => {
   const same = new Map<string, { kinds: string[]; lines: LuggageLine[] }>();
+
   for (const passenger of unique(
     allowances.map((bag) => bag.passengerReference)
   )) {
@@ -182,12 +202,14 @@ export const passengerLuggage = (
       allowances.filter((bag) => bag.passengerReference === passenger),
       charges.filter((charge) => charge.passengerReference === passenger)
     );
+
     const key = JSON.stringify(lines);
     const group = same.get(key) ?? { kinds: [], lines };
     // "adult-1" → "adult".
     group.kinds.push(passenger.split("-")[0] ?? passenger);
     same.set(key, group);
   }
+
   return [...same.values()].map(({ kinds, lines }) =>
     same.size === 1
       ? { lines }
@@ -214,11 +236,14 @@ export const luggageGroups = (
   if (!(offer && allowances.length > 0)) {
     return [];
   }
+
   const flightType = getInferredFlightType(offer.slices);
+
   return sameFlightsOnce(
     offer.slices.map((slice, index) => {
       const first = slice.segments[0];
       const last = slice.segments.at(-1) ?? first;
+
       return {
         byPassenger: passengerLuggage(
           new Set(slice.segments.map((segment) => segment.segmentReference)),
@@ -237,6 +262,7 @@ const sameFlightsOnce = (groups: LuggageGroup[]): LuggageGroup[] => {
       JSON.stringify(group.byPassenger) ===
       JSON.stringify(groups[0].byPassenger)
   );
+
   return same ? [{ byPassenger: groups[0]?.byPassenger ?? [] }] : groups;
 };
 
@@ -259,6 +285,7 @@ export const storedLuggageGroups = ({
   "baggageCharges" | "flightType" | "inbound" | "outbound"
 >): LuggageGroup[] => {
   const slices = [outbound ?? [], inbound ?? []];
+
   const allowances = slices
     .flat()
     .flatMap((leg) =>
@@ -266,10 +293,13 @@ export const storedLuggageGroups = ({
         .filter((bag) => bag.status !== "NOT_SUPPORTED")
         .map((bag) => ({ ...bag, segmentReference: legReference(leg) }))
     );
+
   if (allowances.length === 0) {
     return [];
   }
+
   const labels = itineraryLegLabels(slices[0], slices[1], flightType);
+
   return sameFlightsOnce(
     slices.flatMap((legs, index) =>
       legs.length === 0

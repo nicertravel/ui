@@ -34,18 +34,22 @@ export default function Tabs({ activeIndex, tabs, ...rest }: TabsProps) {
   useLayoutEffect(() => {
     const measure = () => {
       const el = tabRefs.current[activeTab];
+
       if (el) {
         setWidth(el.offsetWidth);
         setLeft(el.offsetLeft);
       }
     };
+
     measure();
     const observer = new ResizeObserver(measure);
+
     for (const tab of tabRefs.current) {
       if (tab) {
         observer.observe(tab);
       }
     }
+
     return () => observer.disconnect();
   }, [activeTab, tabs.length]);
 

@@ -15,7 +15,9 @@ export const useTimeLeft = (until: string | null | undefined) => {
     if (!running) {
       return;
     }
+
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
+
     return () => window.clearInterval(timer);
   }, [running]);
 

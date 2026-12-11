@@ -10,15 +10,19 @@ const readPolicy = (
   negative: RegExp
 ): boolean | undefined => {
   const text = value?.trim().toLowerCase();
+
   if (!text) {
     return undefined;
   }
+
   if (text === "true") {
     return true;
   }
+
   if (text === "false") {
     return false;
   }
+
   return !negative.test(text);
 };
 

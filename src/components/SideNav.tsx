@@ -102,13 +102,16 @@ export default function SideNav({
   const [editing, setEditing] = useState(false);
 
   const keys = allKeys ?? items.map((item) => item.key);
+
   const [arrangement, setArrangement] = useState<Arrangement<string>>(() =>
     defaultArrangement(keys)
   );
+
   // The person's own arrangement, read again whoever they turn out to be
   // and whatever pages the rail turns out to hold.
   const readFor = `${arrangementKey ?? ""}|${keys.join(",")}`;
   const [arrangedFor, setArrangedFor] = useState("");
+
   if (arrangedFor !== readFor) {
     setArrangedFor(readFor);
     setArrangement(
@@ -117,8 +120,10 @@ export default function SideNav({
         : defaultArrangement(keys)
     );
   }
+
   const arrange = (next: Arrangement<string>) => {
     setArrangement(next);
+
     if (arrangementKey) {
       saveArrangement(arrangementKey, next);
     }
@@ -129,11 +134,14 @@ export default function SideNav({
   const movable = arrangement.columns.flatMap((key) =>
     items.filter((item) => item.key === key)
   );
+
   const fixed = items.filter((item) => !keys.includes(item.key));
+
   const shown = [
     ...movable.filter((item) => !arrangement.hidden.includes(item.key)),
     ...fixed,
   ];
+
   const movableKeys = movable.map((item) => item.key);
   const canEdit = Boolean(arrangementKey) && movable.length > 0;
 
@@ -151,9 +159,11 @@ export default function SideNav({
       }),
     { pad: NAV_ROW_PAD }
   );
+
   const editRows = drag.order.flatMap((key) =>
     movable.filter((item) => item.key === key)
   );
+
   const toggle = (key: string) =>
     arrange({
       ...arrangement,
@@ -167,18 +177,22 @@ export default function SideNav({
     if (!editing) {
       return undefined;
     }
+
     const onPointerDown = (event: globalThis.MouseEvent) => {
       if (!railRef.current?.contains(event.target as Node)) {
         setEditing(false);
       }
     };
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setEditing(false);
       }
     };
+
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
+
     return () => {
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
@@ -291,6 +305,7 @@ export default function SideNav({
             ? editRows.map((item) => {
                 const off = arrangement.hidden.includes(item.key);
                 const held = drag.heldId === item.key;
+
                 return (
                   <div
                     aria-label={`Move ${item.label}: drag, or Alt and the arrow keys`}
@@ -310,6 +325,7 @@ export default function SideNav({
                       if (event.target !== event.currentTarget) {
                         return;
                       }
+
                       if (event.altKey && event.key === "ArrowUp") {
                         event.preventDefault();
                         drag.moveBy(item.key, -1);

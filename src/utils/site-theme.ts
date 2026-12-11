@@ -27,6 +27,7 @@ export const applyCssVars = (
       target.style.removeProperty(name);
     }
   }
+
   for (const [name, value] of Object.entries(vars)) {
     target.style.setProperty(name, value);
   }
@@ -37,27 +38,35 @@ const upsertHeadElement = <T extends HTMLElement>(
   create: () => T
 ): T => {
   const existing = document.head.querySelector<T>(selector);
+
   if (existing) {
     return existing;
   }
+
   const element = create();
   document.head.append(element);
+
   return element;
 };
 
 /** One `<link id="site-font">`; `null` removes it. */
 export const setFontStylesheet = (href: string | null): void => {
   const current = document.getElementById("site-font");
+
   if (!href) {
     current?.remove();
+
     return;
   }
+
   const link = upsertHeadElement<HTMLLinkElement>("#site-font", () => {
     const element = document.createElement("link");
     element.id = "site-font";
     element.rel = "stylesheet";
+
     return element;
   });
+
   if (link.href !== href) {
     link.href = href;
   }
@@ -67,8 +76,10 @@ export const setFavicon = (href: string): void => {
   const link = upsertHeadElement<HTMLLinkElement>("link[rel='icon']", () => {
     const element = document.createElement("link");
     element.rel = "icon";
+
     return element;
   });
+
   link.href = href;
 };
 
@@ -79,9 +90,11 @@ export const setMetaContent = (name: string, content: string): void => {
     () => {
       const element = document.createElement("meta");
       element.name = name;
+
       return element;
     }
   );
+
   meta.content = content;
 };
 
@@ -91,9 +104,11 @@ export const setMetaContent = (name: string, content: string): void => {
  */
 export const readInlineJson = <T>(id: string): T | undefined => {
   const element = document.getElementById(id);
+
   if (!element?.textContent) {
     return undefined;
   }
+
   try {
     return JSON.parse(element.textContent) as T;
   } catch {

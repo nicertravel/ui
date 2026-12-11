@@ -5,6 +5,7 @@ import { useState } from "react";
 
 export default function CalendarCard() {
   const [visible, setVisible] = useState(true);
+
   return (
     <CalendarV2
       defaultFrom="2027-03-04"
