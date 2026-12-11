@@ -145,6 +145,26 @@ export default defineConfig({
     },
     overrides: [
       {
+        // The segment detail, moved from the Nicer monorepo's discover
+        // package as it was: its debt, paid off the same way.
+        files: ["src/segment-detail/**/*.{ts,tsx}"],
+        rules: {
+          "eslint/no-eq-null": "off", // 13
+          "eslint/eqeqeq": "off", // 13
+          "unicorn/no-array-sort": "off", // 4
+          "typescript/switch-exhaustiveness-check": "off", // 3
+          "unicorn/no-array-reduce": "off", // 2
+          "typescript/ban-types": "off", // 2
+          "typescript/no-unsafe-call": "off", // 1
+          "typescript/no-floating-promises": "off", // 1
+          "react/no-unstable-nested-components": "off", // 1
+          "react/no-unescaped-entities": "off", // 1
+          "react/no-danger": "off", // 1
+          "oxc/branches-sharing-code": "off", // 1
+          "unicorn/prefer-at": "off", // 1
+        },
+      },
+      {
         // Test-only debt.
         files: ["**/*.test.{ts,tsx}", "test/**/*.{ts,tsx}"],
         rules: {

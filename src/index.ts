@@ -158,3 +158,82 @@ export {
   setFontStylesheet,
   setMetaContent,
 } from "./utils/site-theme";
+
+// Itinerary segment detail: the advisor's drawer, the traveler's trip and the
+// staff console read a segment through these. The host maps its own trip,
+// order and offer types onto the `SegmentDetail*` shapes, passes its Mapbox
+// token, and loads `@nicertravel/ui/segment-detail.css` once.
+export type * from "./segment-detail/types";
+export {
+  type AdvisorBlocks,
+  default as ItinerarySegmentDetail,
+} from "./segment-detail/itinerary/segment-detail/ItinerarySegmentDetail";
+export {
+  segmentBooking,
+  default as SegmentBookingDetails,
+} from "./segment-detail/commerce/SegmentBookingDetails";
+export {
+  type ItineraryDaySegment,
+  type ItineraryDocument,
+  labelParts,
+  type OngoingSegment as ItineraryOngoingSegment,
+  type ProjectedItineraryDay,
+  toPerDays,
+} from "./segment-detail/itinerary/per-days";
+export {
+  type AirportCoordinates,
+  type AirportLookup,
+  useAirportCoordinates,
+} from "./segment-detail/map/use-airport-coordinates";
+export { setMediaEnvironment } from "./segment-detail/shared/airline-logo";
+export { segmentPurchaseChip } from "./segment-detail/commerce/labels";
+export { default as ActivityDetail } from "./segment-detail/activities/ActivityDetail";
+export { default as AirlineLogo } from "./segment-detail/shared/components/AirlineLogo";
+export { CarPlate } from "./segment-detail/car-rental/CarRentalParts";
+export { default as ClippedText } from "./segment-detail/shared/components/ClippedText";
+export { default as CopyCode } from "./segment-detail/commerce/CopyCode";
+export {
+  type GalleryPhoto,
+  default as GalleryViewer,
+} from "./segment-detail/shared/components/GalleryViewer";
+export {
+  PhotoBadge,
+  default as PhotoBanner,
+} from "./segment-detail/shared/components/PhotoBanner";
+export { default as ItineraryAppointment } from "./segment-detail/itinerary/segment-detail/modules/Appointment";
+export {
+  type MapTools,
+  default as NicerMap,
+} from "./segment-detail/map/NicerMap";
+export {
+  FlightRouteLayer,
+  legsFromPairs,
+  legsLeaving,
+  type RouteLeg,
+  type RoutePlace,
+} from "./segment-detail/map/FlightRoute";
+export {
+  DARK_MAP_STYLE,
+  NICER_MAP_STYLE,
+  SATELLITE_MAP_STYLE,
+  useIsDarkTheme,
+  useMapStyle,
+} from "./segment-detail/map/map-theme";
+export {
+  hasPriceBreakdown,
+  default as PriceSnapshotLines,
+} from "./segment-detail/commerce/PriceSnapshotLines";
+export { airDeskFor } from "./segment-detail/commerce/AirDeskNotice";
+export {
+  airlineDisplayName,
+  operatingCarrierOf,
+  stopsLabel,
+} from "./segment-detail/flights/flight-labels";
+export {
+  type FlightTypeValue,
+  getInferredFlightType,
+} from "./segment-detail/shared/flight-utils";
+export { defaultRateCodes } from "./segment-detail/lodging/rate-programmes";
+export { formatDateTime } from "./segment-detail/shared/utils";
+export { timeLeft } from "./segment-detail/commerce/pending-orders";
+export { useTimeLeft } from "./segment-detail/commerce/use-time-left";

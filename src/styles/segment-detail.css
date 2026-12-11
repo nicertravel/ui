@@ -1,0 +1,10 @@
+/*
+ * The vendor styles the segment detail's maps and galleries need: Mapbox's
+ * controls and markers, and Swiper with its zoom and creative effect. Load
+ * it once, at the root of an app that renders ItinerarySegmentDetail (or its
+ * maps and galleries), next to the kit's own styles.
+ */
+@import "mapbox-gl/dist/mapbox-gl.css";
+@import "swiper/css";
+@import "swiper/css/effect-creative";
+@import "swiper/css/zoom";
