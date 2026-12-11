@@ -48,6 +48,7 @@ export default function AirDeskNotice({
   const subject = locator
     ? `Flight change or cancellation · ${locator}`
     : "Flight change or cancellation";
+
   return (
     <Styles>
       <p className="t-xs">

@@ -139,12 +139,15 @@ export const programmeNameOf = (
 ): string | undefined => {
   const key = code.toUpperCase();
   const own = companyProgrammeName(key, companyName);
+
   if (own) {
     return own;
   }
+
   if (key === "DLX") {
     return companyName === "itk" ? "Pro" : "Preferred Partners";
   }
+
   return SHARED_PROGRAMMES[key];
 };
 

@@ -64,6 +64,7 @@ export interface JourneySlice {
 }
 
 type OfferSlice = FlightOffer["slices"][number];
+
 type FlightType = string | null | undefined;
 
 const DATE_ONLY_LENGTH = 10;
@@ -116,9 +117,11 @@ const mealsLabel = (meals: readonly SegmentDetailFlightMeal[] | undefined) => {
   const labels = (meals ?? []).map((meal, index) =>
     index === 0 ? MEAL_LABELS[meal] : MEAL_LABELS[meal].toLowerCase()
   );
+
   if (labels.length <= 1) {
     return labels[0];
   }
+
   return `${labels.slice(0, -1).join(", ")} and ${labels.at(-1)}`;
 };
 
@@ -162,6 +165,7 @@ export const slicesFromOffer = (
       // The airline selling it, whose number is on the ticket; a codeshare's
       // operating airline reads on its own line.
       const carrier = segment.marketingCarrier;
+
       const operatedBy = operatedByLabel({
         marketingCode: carrier.code,
         marketingNumber: segment.flightNumber,
@@ -300,6 +304,7 @@ const itineraryConnection = (
   // As a live offer words it: "layover in Miami (MIA)".
   const { city, iataCode, name } = current.destination;
   const place = city || name || iataCode;
+
   const airport =
     iataCode && place !== iataCode ? `${place} (${iataCode})` : place;
 
@@ -359,6 +364,7 @@ export const itineraryLegLabels = (
   const home = outbound[0]?.origin.iataCode;
   const landsAt = inbound.at(-1)?.destination.iataCode;
   const returnsHome = Boolean(home && landsAt && home === landsAt);
+
   const multiCity =
     flightType === "multi-city" || (inbound.length > 0 && !returnsHome);
 
@@ -429,6 +435,7 @@ export const slicesFromItinerary = (
     inbound ?? [],
     flightType
   );
+
   const shownOutbound = (outbound ?? []).filter(keep);
   const shownInbound = (inbound ?? []).filter(keep);
 

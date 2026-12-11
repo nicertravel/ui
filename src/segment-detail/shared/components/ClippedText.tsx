@@ -20,13 +20,16 @@ export default function ClippedText({
 
   useLayoutEffect(() => {
     const element = ref.current;
+
     if (!element) {
       return;
     }
+
     const measure = () => setClipped(element.scrollWidth > element.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+
     return () => observer.disconnect();
   }, [text]);
 

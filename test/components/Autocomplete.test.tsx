@@ -23,6 +23,7 @@ const CITIES = [
 /** A destination search that keeps what is typed, as the hosts do. */
 function Destination(props: Partial<Props>) {
   const [text, setText] = useState("");
+
   return (
     <Autocomplete<string>
       inputValue={text}

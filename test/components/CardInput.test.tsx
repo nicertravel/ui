@@ -17,6 +17,7 @@ function Checkout({
   onCard: (card: Card) => void;
 }) {
   const [card, setCard] = useState<Card>({});
+
   return (
     <CardInput
       data={card}
@@ -32,6 +33,7 @@ function Checkout({
 const fill = (props: { includeCvv?: boolean } = {}) => {
   const onCard = vi.fn<(card: Card) => void>();
   render(<Checkout {...props} onCard={onCard} />);
+
   return { lastCard: () => onCard.mock.lastCall?.[0], onCard };
 };
 

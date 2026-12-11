@@ -15,6 +15,7 @@ export default function StatusManager({ children }: Props) {
   // and its ring afresh.
   const [raised, setRaised] = useState<{ id: number; status: StatusProps }>();
   const [toastShown, setToastShown] = useState<boolean>(false);
+
   const setStatus = useCallback(
     (status: StatusProps) =>
       setRaised((current) => ({ id: (current?.id ?? 0) + 1, status })),

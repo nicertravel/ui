@@ -11,5 +11,6 @@ export const hotelCancellationStatus = (
   ) {
     return null;
   }
+
   return allowed ?? null;
 };

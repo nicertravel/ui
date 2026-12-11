@@ -7,11 +7,14 @@
  */
 export const snapshot = (source: HTMLElement): HTMLElement => {
   const copy = source.cloneNode(true) as HTMLElement;
+
   const paint = (from: Element, to: Element) => {
     if (!(to instanceof HTMLElement || to instanceof SVGElement)) {
       return;
     }
+
     const computed = getComputedStyle(from);
+
     for (const property of computed) {
       to.style.setProperty(
         property,
@@ -19,30 +22,37 @@ export const snapshot = (source: HTMLElement): HTMLElement => {
         computed.getPropertyPriority(property)
       );
     }
+
     // Still, and never in the way: under the pointer it must leave the
     // pointer's events to what it passes over.
     to.style.setProperty("transition", "none");
     to.style.setProperty("animation", "none");
     to.style.setProperty("pointer-events", "none");
+
     for (const [index, child] of [...from.children].entries()) {
       const twin = to.children[index];
+
       if (twin) {
         paint(child, twin);
       }
     }
   };
+
   paint(source, copy);
   copy.style.setProperty("margin", "0");
   copy.style.setProperty("opacity", "1");
   copy.style.setProperty("transform", "none");
+
   if (getComputedStyle(source).backgroundColor === "rgba(0, 0, 0, 0)") {
     copy.style.setProperty("background", "var(--bgPrimary)");
     copy.style.setProperty("border-radius", "8px");
   }
+
   // Nothing that finds the original (its id, its `data-row`, `data-flip`,
   // `data-held-key`) finds the copy too: its looks are written on it.
   for (const each of [copy, ...copy.querySelectorAll("*")]) {
     each.removeAttribute("id");
+
     // Read first: the attributes are live, and drop out as they go.
     for (const name of Array.from(
       each.attributes,
@@ -53,6 +63,8 @@ export const snapshot = (source: HTMLElement): HTMLElement => {
       }
     }
   }
+
   copy.setAttribute("aria-hidden", "true");
+
   return copy;
 };

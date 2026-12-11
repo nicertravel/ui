@@ -34,6 +34,7 @@ const activeLabel = () =>
 
 let container: HTMLDivElement;
 let root: ReturnType<typeof createRoot>;
+
 const open = (props: Partial<DropdownProps<string>> = {}) => {
   container = document.createElement("div");
   document.body.append(container);
@@ -50,6 +51,7 @@ const open = (props: Partial<DropdownProps<string>> = {}) => {
       })
     )
   );
+
   return root;
 };
 
@@ -99,6 +101,7 @@ describe("Dropdown typeAhead", () => {
   it("leaves Enter alone until the keyboard is on an option", () => {
     const onSelect = vi.fn();
     open({ onSelect, setVisible: vi.fn() });
+
     const enter = new KeyboardEvent("keydown", {
       cancelable: true,
       key: "Enter",
@@ -152,6 +155,7 @@ describe("Dropdown", () => {
     const field = document.createElement("input");
     document.body.append(field);
     onTestFinished(() => field.remove());
+
     return { current: field };
   };
 
@@ -193,6 +197,7 @@ describe("Dropdown", () => {
       row.getAttribute("role") === "presentation" ? "heading" : "option",
       row.textContent,
     ]);
+
     expect(rows).toEqual([
       ["heading", "Cities"],
       ["option", "Cancún"],
@@ -214,6 +219,7 @@ describe("Dropdown", () => {
     ]
       .filter((box) => box.checked)
       .map((box) => box.closest("li")?.textContent);
+
     expect(ticked).toEqual(["🏳️ Argentina", "🏳️ Brazil"]);
   });
 

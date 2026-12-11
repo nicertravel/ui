@@ -69,6 +69,7 @@ export function FareRulesSection({
   ticketingDeadline?: string | null;
 }) {
   const after = rules.afterDeparture;
+
   const notes = [
     ...new Set(
       [rules.change, rules.cancellation, after?.change, after?.cancellation]
@@ -76,6 +77,7 @@ export function FareRulesSection({
         .filter((note): note is string => Boolean(note))
     ),
   ];
+
   const fareBases = [...new Set(everyFareBasis)];
 
   return (

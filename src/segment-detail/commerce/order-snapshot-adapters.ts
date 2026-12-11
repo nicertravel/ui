@@ -5,7 +5,9 @@ import type {
 } from "../types";
 
 type FlightSnapshot = Extract<Order["productSnapshot"], { kind: "FLIGHT" }>;
+
 type SnapshotLeg = FlightSnapshot["slices"][number]["legs"][number];
+
 type OfferSlice = FlightOffer["slices"][number];
 
 /**

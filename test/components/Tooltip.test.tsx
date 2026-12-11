@@ -37,6 +37,7 @@ const bubble = () => queryByRole("tooltip");
 /** Where the bubble was placed, as `left,top`. */
 const placed = () => {
   const { left, top } = bubble()?.style ?? {};
+
   return `${left},${top}`;
 };
 

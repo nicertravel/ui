@@ -30,6 +30,7 @@ const open = (props: { hideCloseButton?: boolean; visible?: boolean } = {}) => {
       <p>Pick a day and a time.</p>
     </Modal>
   );
+
   return { save, setVisible };
 };
 

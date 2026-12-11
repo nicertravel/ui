@@ -59,6 +59,7 @@ export const buildAdherence = (css: CssResult) => ({
     tokenKinds: Object.fromEntries(
       css.tokens.map((token) => {
         const group = groupOf(token.name);
+
         return [
           token.name,
           group === "radius"

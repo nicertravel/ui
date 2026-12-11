@@ -78,13 +78,17 @@ const stripQuery = (target: string) => target.replace(/[?#].*$/, "");
 const dataUri = (file: string) => {
   const extension = path.extname(file).toLowerCase();
   const mime = MIME[extension];
+
   if (!mime) {
     throw new Error(`No MIME type for ${file}`);
   }
+
   if (extension === ".svg") {
     const svg = readFileSync(file, "utf-8").replace(/\s+/g, " ").trim();
+
     return `data:${mime},${encodeURIComponent(svg)}`;
   }
+
   return `data:${mime};base64,${readFileSync(file).toString("base64")}`;
 };
 
@@ -104,31 +108,39 @@ const inlineFontFace = (rule: AtRule, baseDir: string) => {
   const sources = rule.nodes?.filter(
     (node): node is Declaration => node.type === "decl" && node.prop === "src"
   );
+
   if (!sources?.length) {
     return;
   }
+
   const targets = sources
     .flatMap((source) =>
       [...source.value.matchAll(URL_PATTERN)].map((match) => match[2] ?? "")
     )
     .filter(isLocal)
     .map(stripQuery);
+
   if (targets.length === 0) {
     // Already inlined when its file was imported.
     return;
   }
+
   const best = FONT_PREFERENCE.map((extension) =>
     targets.find((target) => path.extname(target).toLowerCase() === extension)
   ).find(Boolean);
+
   if (!best) {
     throw new Error(
       `No usable font source in ${rule.toString().slice(0, 120)}`
     );
   }
+
   const format = path.extname(best).slice(1);
+
   for (const source of sources.slice(1)) {
     source.remove();
   }
+
   sources[0]?.assign({
     value: `url("${dataUri(path.resolve(baseDir, best))}") format("${format}")`,
   });
@@ -144,6 +156,7 @@ const inlineAssets = (tree: Root, baseDir: string) => {
     ) {
       return;
     }
+
     if (decl.value.includes("url(")) {
       decl.value = inlineUrls(decl.value, baseDir);
     }
@@ -154,9 +167,11 @@ const inlineAssets = (tree: Root, baseDir: string) => {
 const inlineImports = (tree: Root, baseDir: string) => {
   tree.walkAtRules("import", (rule) => {
     const target = rule.params.replace(/^url\(|\)$/g, "").replace(/['"]/g, "");
+
     if (!isLocal(target)) {
       return;
     }
+
     const file = path.resolve(baseDir, target);
     const imported = parse(readFileSync(file, "utf-8"), { from: file });
     inlineImports(imported, path.dirname(file));
@@ -173,16 +188,20 @@ const resolveVars = (
   if (depth > 10 || !value.includes("var(")) {
     return value;
   }
+
   const next = value.replace(
     /var\(\s*(--[\w-]+)\s*(?:,\s*([^)]+))?\)/g,
     (match, name: string, fallback?: string) => {
       const found = scope.get(name);
+
       if (found !== undefined) {
         return found;
       }
+
       return fallback === undefined ? match : fallback.trim();
     }
   );
+
   return next === value ? value : resolveVars(next, scope, depth + 1);
 };
 
@@ -200,14 +219,18 @@ const collectTokens = (tree: Root) => {
     for (const match of decl.value.matchAll(/var\(\s*(--[\w-]+)/g)) {
       used.add(match[1] ?? "");
     }
+
     if (!decl.prop.startsWith("--")) {
       return;
     }
+
     defined.add(decl.prop);
+
     const selector =
       decl.parent?.type === "rule"
         ? (decl.parent as { selector: string }).selector
         : "";
+
     if (ROOT_SELECTORS.has(selector)) {
       light.set(decl.prop, decl.value);
     } else if (DARK_SELECTORS.has(selector)) {
@@ -218,8 +241,10 @@ const collectTokens = (tree: Root) => {
   });
 
   const darkScope = new Map([...light, ...dark]);
+
   const tokens: Token[] = [...light].map(([name, value]) => {
     const darkValue = dark.get(name) ?? null;
+
     return {
       dark: darkValue,
       darkResolved: resolveVars(darkValue ?? value, darkScope),
@@ -230,12 +255,15 @@ const collectTokens = (tree: Root) => {
   });
 
   const orphanDark = [...dark.keys()].filter((name) => !light.has(name));
+
   if (orphanDark.length > 0) {
     throw new Error(`Tokens defined only in .dark: ${orphanDark.join(", ")}`);
   }
+
   const hooks = [...used]
     .filter((name) => name && !defined.has(name))
     .toSorted();
+
   return { hooks, local, tokens };
 };
 
@@ -244,19 +272,24 @@ const collectIcons = (tree: Root) => {
   tree.walkRules((rule) => {
     for (const selector of rule.selectors) {
       const match = /\.icon-([\w-]+)::?before$/.exec(selector.trim());
+
       if (!match?.[1]) {
         continue;
       }
+
       const content = rule.nodes.find(
         (node): node is Declaration =>
           node.type === "decl" && node.prop === "content"
       );
+
       const mask = rule.nodes.some(
         (node) =>
           node.type === "decl" &&
           (node.prop === "mask" || node.prop === "-webkit-mask")
       );
+
       const glyph = content?.value.replace(/['"]/g, "") ?? "";
+
       if (mask) {
         icons.set(match[1], "mask");
       } else if (glyph && !icons.has(match[1])) {
@@ -264,6 +297,7 @@ const collectIcons = (tree: Root) => {
       }
     }
   });
+
   return [...icons]
     .map(([name, glyph]) => ({ glyph, name }))
     .toSorted((a, b) => a.name.localeCompare(b.name));
@@ -277,20 +311,24 @@ const collectTextStyles = (tree: Root) => {
       node.type === "rule"
         ? node.selectors.find((selector) => /^\.t-[a-z]+$/.test(selector))
         : undefined;
+
     if (node.type !== "rule" || !own) {
       return;
     }
+
     const value = (prop: string) =>
       node.nodes.find(
         (child): child is Declaration =>
           child.type === "decl" && child.prop === prop
       )?.value ?? "";
+
     styles.push({
       className: own.slice(1),
       fontSize: value("font-size"),
       lineHeight: value("line-height"),
     });
   });
+
   return styles;
 };
 
@@ -303,12 +341,14 @@ const collectClasses = (tree: Root) => {
       names.add(match[1] ?? "");
     }
   });
+
   const sources = readdirSync(paths.components)
     .filter((file) => file.endsWith(".tsx"))
     .map((file) => ({
       file,
       text: readFileSync(path.resolve(paths.components, file), "utf-8"),
     }));
+
   return [...names]
     .filter(Boolean)
     .toSorted()
@@ -334,6 +374,7 @@ const collectFonts = (tree: Root) => {
       fonts.add(decodeURIComponent(match[1] ?? "").replace(/\+/g, " "));
     }
   });
+
   return [...fonts].toSorted();
 };
 
@@ -349,6 +390,7 @@ export const buildCss = (): CssResult => {
   inlineAssets(tree, baseDir);
 
   const first = tree.first;
+
   if (
     first?.type !== "atrule" ||
     first.name !== "import" ||
@@ -360,14 +402,17 @@ export const buildCss = (): CssResult => {
   }
 
   const kitCss = tree.toString();
+
   const leftover = [...kitCss.matchAll(URL_PATTERN)]
     .map((match) => match[2] ?? "")
     .filter(isLocal);
+
   if (leftover.length > 0) {
     throw new Error(`Relative url() left in kit.css: ${leftover.join(", ")}`);
   }
 
   const { hooks, local, tokens } = collectTokens(tree);
+
   return {
     classes: collectClasses(tree),
     fonts: collectFonts(tree),

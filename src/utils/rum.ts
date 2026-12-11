@@ -96,12 +96,14 @@ const statusOf = (thrown: unknown): number | undefined => {
   if (!thrown || typeof thrown !== "object") {
     return undefined;
   }
+
   const status =
     "statusCode" in thrown
       ? thrown.statusCode
       : "status" in thrown
         ? thrown.status
         : undefined;
+
   return typeof status === "number" ? status : undefined;
 };
 
@@ -110,20 +112,24 @@ export const isTelemetryNoise = (
 ): boolean => {
   const thrown: unknown =
     "reason" in event ? event.reason : (event.error ?? undefined);
+
   const name =
     thrown && typeof thrown === "object" && "name" in thrown
       ? String(thrown.name)
       : "";
+
   const message =
     thrown && typeof thrown === "object" && "message" in thrown
       ? String(thrown.message)
       : "message" in event
         ? String(event.message ?? "")
         : "";
+
   const stack =
     thrown && typeof thrown === "object" && "stack" in thrown
       ? String(thrown.stack ?? "")
       : "";
+
   return (
     name === "AbortError" ||
     name === "NotAuthorizedException" ||
@@ -151,6 +157,7 @@ export const initRum = (
   releaseId: string
 ): void => {
   sensitiveSurface = app === "checkout";
+
   if (!appMonitorId || LOCAL_HOSTNAMES.includes(window.location.hostname)) {
     return;
   }
@@ -200,6 +207,7 @@ export const initRum = (
   } catch {
     // Telemetry must never take the app down.
   }
+
   if (client && sensitiveSurface) {
     watchSensitiveSurface();
   }
@@ -217,10 +225,12 @@ const sanitizedError = (error: unknown): Error => {
           .replace(/[^A-Za-z]/gu, "")
           .slice(0, 40)
       : "";
+
   const stack =
     error && typeof error === "object" && "stack" in error
       ? String(error.stack ?? "")
       : "";
+
   const frames = [
     ...stack.matchAll(
       /(https?:\/\/[^\s()?#]+\.m?js)(?:[?#][^\s():]*)?:(\d+):(\d+)/gu
@@ -228,14 +238,17 @@ const sanitizedError = (error: unknown): Error => {
   ]
     .slice(0, 8)
     .map(([, url, line, column]) => `${url}:${line}:${column}`);
+
   const sanitized = new Error(
     `Application operation failed${name ? ` (${name})` : ""}`
   );
+
   sanitized.name = name || "Error";
   sanitized.stack = [
     `${sanitized.name}: ${sanitized.message}`,
     ...frames.map((frame) => `    at ${frame}`),
   ].join("\n");
+
   return sanitized;
 };
 
@@ -266,6 +279,7 @@ const watchSensitiveSurface = (): void => {
       recordError(event.reason);
     }
   });
+
   const recordPage = (): void => {
     try {
       client?.recordPageView(redactedPath(window.location.pathname));
@@ -273,6 +287,7 @@ const watchSensitiveSurface = (): void => {
       // Telemetry must never take the app down.
     }
   };
+
   recordPage();
   document.addEventListener("astro:page-load", recordPage);
   window.addEventListener("popstate", recordPage);
@@ -283,6 +298,7 @@ export const recordError = (error: unknown): void => {
     if (isTelemetryNoise({ error })) {
       return;
     }
+
     if (sensitiveSurface) {
       // Only the error's name and code locations: never its message, cause,
       // response or input.
@@ -302,6 +318,7 @@ export const tagSession = (attributes: SessionAttributes): void => {
   }
 
   const defined: Record<string, string | number | boolean> = {};
+
   for (const [key, value] of Object.entries(attributes)) {
     if (value !== undefined) {
       defined[key] = value;

@@ -41,18 +41,23 @@ const isOwn = (declarationPaths: readonly string[]) =>
 
 export const buildInventory = (): Inventory => {
   const api = new API({ cwd: root });
+
   try {
     const [project] = api
       .updateSnapshot({ openProjects: [paths.tsconfigApp] })
       .getProjects();
+
     if (!project) {
       throw new Error(`No project for ${paths.tsconfigApp}`);
     }
+
     const { checker, program } = project;
     const indexFile = program.getSourceFile(paths.index);
+
     const moduleSymbol = indexFile
       ? checker.getSymbolAtLocation(indexFile)
       : undefined;
+
     if (!moduleSymbol) {
       throw new Error(`Cannot read the exports of ${paths.index}`);
     }
@@ -66,17 +71,23 @@ export const buildInventory = (): Inventory => {
         exported.flags & SymbolFlags.Alias
           ? checker.getAliasedSymbol(exported)
           : exported;
+
       const name = exported.name;
+
       const description = checker
         .getDocumentationCommentOfSymbol(symbol)
         .trim();
+
       // oxlint-disable-next-line eslint/no-bitwise -- symbol flags are a bit set.
       const isTypeOnly = !(symbol.flags & SymbolFlags.Value);
+
       if (isTypeOnly) {
         others.push({ description, kind: "type", name, signature: "" });
         continue;
       }
+
       const type = checker.getTypeOfSymbol(symbol);
+
       const [signature] = type
         ? checker.getSignaturesOfType(type, SignatureKind.Call)
         : [];
@@ -84,9 +95,11 @@ export const buildInventory = (): Inventory => {
       if (signature && isComponentName(name)) {
         const propsType = checker.getParameterType(signature, 0);
         const all = propsType ? checker.getPropertiesOfType(propsType) : [];
+
         const own = all.filter((prop) =>
           isOwn(prop.declarations.map((node) => node.path))
         );
+
         components.push({
           description,
           inheritedProps: all.length - own.length,
@@ -94,6 +107,7 @@ export const buildInventory = (): Inventory => {
           props: own
             .map((prop) => {
               const propType = checker.getTypeOfSymbol(prop);
+
               return {
                 description: checker
                   .getDocumentationCommentOfSymbol(prop)
@@ -129,6 +143,7 @@ export const buildInventory = (): Inventory => {
     others.sort(
       (a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)
     );
+
     return { components, others };
   } finally {
     api.close();

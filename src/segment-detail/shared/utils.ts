@@ -25,6 +25,7 @@ export const formatComission = (amount: number, currency = "USD"): string => {
   }).formatToParts(amount / 100);
 
   const mark = parts.find((part) => part.type === "currency")?.value ?? "";
+
   const number = parts
     .filter((part) => part.type !== "currency" && part.type !== "literal")
     .map((part) => part.value)
@@ -47,6 +48,7 @@ export const capitalizeWords = (str: string) =>
 
 export function formatDuration(iso: string): string {
   const d = dayjs.duration(iso);
+
   return `${d.hours()} h ${d.minutes()} m`;
 }
 
@@ -74,6 +76,7 @@ export function formatItineraryDate(date: string): string {
   if (date.length === 10) {
     return dayjs(date).format("MMM D, YYYY");
   }
+
   return dayjs(date).format("MMM D, YYYY h:mm A");
 }
 
@@ -86,9 +89,11 @@ export const rateCodeFullNameGetter = (
   company: string
 ): string => {
   const name = programmeNameOf(code, company);
+
   if (!name) {
     return code;
   }
+
   // DLX's programmes are known by name alone.
   return code === "DLX" && !companyProgrammeName(code, company)
     ? name
@@ -127,6 +132,7 @@ export const carCategoryLabel = (category?: string | null): string => {
   if (!category) {
     return "";
   }
+
   const trimmed = category.trim();
 
   return (

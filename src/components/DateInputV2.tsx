@@ -60,6 +60,7 @@ const isEmpty = (value: unknown): boolean =>
 /** "1224" → "12-24": the digits typed, with the dashes MM-DD-YYYY puts in. */
 const masked = (raw: string): string => {
   const digits = raw.replace(/\D/gu, "").slice(0, 8);
+
   return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)]
     .filter(Boolean)
     .join("-");
@@ -68,10 +69,13 @@ const masked = (raw: string): string => {
 /** "12-24-2026" → "2026-12-24", or null while it isn't a whole, real day. */
 export const typedDate = (text: string): string | null => {
   const match = /^(\d{2})-(\d{2})-(\d{4})$/u.exec(text);
+
   if (!match) {
     return null;
   }
+
   const iso = `${match[3]}-${match[1]}-${match[2]}`;
+
   // February 30 rolls into March: a day that doesn't come back as typed
   // doesn't exist.
   return dayjs(iso).format("YYYY-MM-DD") === iso ? iso : null;
@@ -80,6 +84,7 @@ export const typedDate = (text: string): string | null => {
 /** Where the format sits: over the field's text, in the field's own type. */
 const formatBox = (input: HTMLInputElement): CSSProperties => {
   const style = window.getComputedStyle(input);
+
   return {
     fontFamily: style.fontFamily,
     fontSize: style.fontSize,
@@ -114,8 +119,10 @@ export const DateInputV2 = ({
   // Set while the field has the cursor: where its format shows.
   const [box, setBox] = useState<CSSProperties | null>(null);
   const stored = isEmpty(rest.value) ? "" : formatDate(rest.value as string);
+
   const text =
     typed ?? (stored && suffix && !box ? `${stored} · ${suffix}` : stored);
+
   // The rest of the format after what is typed: 12-DD-YYYY.
   const remaining = box ? FORMAT.slice(text.length) : "";
 
@@ -143,18 +150,25 @@ export const DateInputV2 = ({
             const next = masked(event.target.value);
             setTyped(next);
             setOutOfRange(false);
+
             if (!next) {
               onType(null);
+
               return;
             }
+
             const day = typedDate(next);
+
             if (!day) {
               return;
             }
+
             if ((minDate && day < minDate) || (maxDate && day > maxDate)) {
               setOutOfRange(true);
+
               return;
             }
+
             onType(day);
           }}
           onFocus={(event) => {

@@ -14,6 +14,7 @@ export default function DropdownActionsCard() {
   const menu = useRef<HTMLButtonElement>(null);
   const [listOpen, setListOpen] = useState(true);
   const [menuOpen, setMenuOpen] = useState(true);
+
   return (
     <div className="stack">
       <div className="cols open-menus">

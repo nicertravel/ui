@@ -37,6 +37,7 @@ export default function Actions({
       if (listRef.current?.contains(e.target as Node)) {
         return;
       }
+
       if (triggerRef?.current?.contains(e.target as Node)) {
         setVisible(!openRef.current);
       } else {
@@ -71,12 +72,14 @@ export default function Actions({
           r.left > window.innerWidth
         ) {
           setVisible(false);
+
           return;
         }
 
         listRef.current.style.top = `${r.bottom + 4}px`;
         listRef.current.style.right = `${window.innerWidth - r.right}px`;
       }
+
       frameId = requestAnimationFrame(track);
     };
 
@@ -110,9 +113,11 @@ export default function Actions({
             key={i}
             onClick={(e) => {
               e.stopPropagation();
+
               if (option.disabled) {
                 return;
               }
+
               setVisible(false);
               option.action();
             }}
@@ -120,9 +125,11 @@ export default function Actions({
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 e.stopPropagation();
+
                 if (option.disabled) {
                   return;
                 }
+
                 setVisible(false);
                 option.action();
               }

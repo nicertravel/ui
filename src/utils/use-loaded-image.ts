@@ -20,24 +20,29 @@ export const useLoadedImage = (
     if (!src) {
       return undefined;
     }
+
     let current = true;
     const probe = new Image();
     probe.onload = () => {
       if (!current) {
         return;
       }
+
       if (isPlaceholderPixel(probe)) {
         reportBroken();
       } else {
         setLoaded(src);
       }
     };
+
     probe.onerror = () => {
       if (current) {
         reportBroken();
       }
     };
+
     probe.src = src;
+
     return () => {
       current = false;
     };

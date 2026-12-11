@@ -86,11 +86,14 @@ export default function LodgingItinerary({
   const photos = (segment.images ?? [])
     .map((image) => image.url)
     .filter((url): url is string => Boolean(url));
+
   const address = formatLocation(segment.location);
+
   const guests = rooms.reduce(
     (total, room) => total + (room.adults ?? 0) + (room.children ?? 0),
     0
   );
+
   // Nights count calendar days: check-in at 3 PM and check-out at 11 AM two
   // days later are two nights, not one day and twenty hours.
   const nights = Math.max(
@@ -100,6 +103,7 @@ export default function LodgingItinerary({
     ) || 1,
     1
   );
+
   // One card holding every room carries the stay's price itself; rooms of
   // different kinds can't split it, so it stays a total of its own.
   const priceOnCard = bookedRoomGroups(rooms).length === 1;

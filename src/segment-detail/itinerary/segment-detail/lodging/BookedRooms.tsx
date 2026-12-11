@@ -115,6 +115,7 @@ export const bookedRoomGroups = (rooms: Room[]): Room[][] => [
     .reduce((groups, room) => {
       const key = [room.name, room.category, room.ratePlanCode].join("|");
       groups.set(key, [...(groups.get(key) ?? []), room]);
+
       return groups;
     }, new Map<string, Room[]>())
     .values(),
@@ -134,6 +135,7 @@ const toBookedProduct = (
   const room = rooms[0];
   const refundable = isRoomRefundable(room?.policies?.refund);
   const rate = { currency: currency || "USD", finalPrice: priceMinor };
+
   return {
     breakfastIncluded: isBreakfastIncluded(room?.policies?.breakfast),
     convertedRate: rate,
@@ -186,9 +188,11 @@ export default function BookedRooms({
   const [openRoom, setOpenRoom] = useState<Room | null>(null);
   const openIndex = rooms.indexOf(openRoom as Room);
   const formatRoomDescription = useRoomDescriptionFormatter();
+
   const [formatted, setFormatted] = useState<RoomDescriptionResponse | null>(
     null
   );
+
   const [isFormatting, setIsFormatting] = useState(false);
   const [hasFormatError, setHasFormatError] = useState(false);
 
@@ -199,9 +203,11 @@ export default function BookedRooms({
     setFormatted(null);
     setHasFormatError(false);
     const description = roomDescriptionText(room);
+
     if (!(formatRoomDescription && description)) {
       return;
     }
+
     setIsFormatting(true);
     formatRoomDescription({ description })
       .then(setFormatted)
@@ -226,6 +232,7 @@ export default function BookedRooms({
 
   if (density === "detailed") {
     const groups = bookedRoomGroups(rooms);
+
     // The stay's price is every room's: it belongs to a card only when one
     // card holds them all.
     const price =
@@ -238,6 +245,7 @@ export default function BookedRooms({
         {groups.map((group, index) => {
           const room = group[0] as Room;
           const id = `${room.name || "room"}-${index.toString()}`;
+
           return (
             <div className="booked-room" key={id}>
               <RoomGroupCard

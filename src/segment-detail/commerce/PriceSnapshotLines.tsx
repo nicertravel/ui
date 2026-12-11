@@ -32,6 +32,7 @@ export default function PriceSnapshotLines({
   }
 
   const { currency } = snapshot;
+
   const lines = [
     { amountMinor: snapshot.baseMinor ?? 0, label: "Base fare" },
     { amountMinor: sumMinor(snapshot.taxes), label: "Taxes" },

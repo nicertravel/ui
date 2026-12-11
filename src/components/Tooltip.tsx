@@ -36,10 +36,13 @@ interface TooltipBubbleProps {
 }
 
 const MAX_WIDTH = 300;
+
 /** Gap between the anchor and the bubble. */
 const OFFSET = 8;
+
 /** Room kept between the bubble and the viewport edges. */
 const EDGE = 16;
+
 /** The least room between the arrow and the bubble's corners. */
 const ARROW_INSET = 12;
 
@@ -72,6 +75,7 @@ export function TooltipBubble({
     /** The anchor's width, the bubble's widest when it fits its anchor. */
     width: number;
   }>();
+
   const bubbleRef = useRef<HTMLDivElement>(null);
 
   // Measured before paint, so the bubble never flashes at the corner; again
@@ -84,24 +88,29 @@ export function TooltipBubble({
       }
 
       const box = anchor.current.getBoundingClientRect();
+
       // Held to the anchor before it is measured, so its wrapped height is
       // the one placed.
       if (fit) {
         bubbleRef.current.style.maxWidth = `${box.width}px`;
       }
+
       const { height, width } = bubbleRef.current.getBoundingClientRect();
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
 
       let left = fit ? box.left + (box.width - width) / 2 : box.left;
+
       if (left + width > viewportWidth - EDGE) {
         left = box.right - width;
       }
+
       left = Math.max(EDGE, Math.min(left, viewportWidth - EDGE - width));
 
       let top = box.bottom + OFFSET;
       let side: "above" | "below" = "below";
       const above = box.top - OFFSET - height;
+
       if (top + height > viewportHeight - EDGE && above >= EDGE) {
         top = above;
         side = "above";
@@ -118,6 +127,7 @@ export function TooltipBubble({
     calculatePosition();
     window.addEventListener("resize", calculatePosition);
     window.addEventListener("scroll", calculatePosition, true);
+
     return () => {
       window.removeEventListener("resize", calculatePosition);
       window.removeEventListener("scroll", calculatePosition, true);

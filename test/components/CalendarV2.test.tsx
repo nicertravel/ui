@@ -26,6 +26,7 @@ afterEach(() => {
 const open = (props: Partial<CalendarPropsV2> = {}) => {
   const onChange = vi.fn();
   const setVisible = vi.fn();
+
   const view = render(
     <CalendarV2
       onChange={onChange}
@@ -34,12 +35,14 @@ const open = (props: Partial<CalendarPropsV2> = {}) => {
       {...props}
     />
   );
+
   return { ...view, onChange, setVisible };
 };
 
 /** The arrows beside the title: the only buttons without a name. */
 const arrows = () => {
   const [back, forward] = queryAllByRole("button", "");
+
   return { back, forward };
 };
 
@@ -247,6 +250,7 @@ it("reports the range it opens with", () => {
 
 it("takes defaults that arrive after it opened, and keeps the picks after that", () => {
   const onChange = vi.fn();
+
   const calendar = (defaultFrom?: string) => (
     <CalendarV2
       defaultFrom={defaultFrom}
@@ -256,6 +260,7 @@ it("takes defaults that arrive after it opened, and keeps the picks after that",
       visible
     />
   );
+
   const { rerender } = render(calendar());
 
   rerender(calendar("2027-05-03"));

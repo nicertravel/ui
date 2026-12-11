@@ -95,28 +95,35 @@ export default function ActivityDetail({
   const photos = (activity?.images ?? [])
     .map((image) => image.url)
     .filter((url): url is string => Boolean(url));
+
   const rating = Math.round(activity?.reviews?.averageRating ?? 0);
   const languages = languageNames(activity?.languages);
+
   const totalDuration = duration(
     activity?.durationText,
     activity?.durationMinutes
   );
+
   const steps = activity?.itinerarySteps ?? [];
+
   const stepPoints = steps.map((step, index) => ({
     label: `${index + 1} · ${step.title}`,
     latitude: step.location?.latitude,
     longitude: step.location?.longitude,
   }));
+
   const pickup = activity?.pickupLocation;
   const dropoff = activity?.dropoffLocation;
   const pickupAddress = addressOf(pickup);
   const dropoffAddress = addressOf(dropoff);
   const policy = activity?.cancellationPolicy;
+
   const meetingPoints = [
     { ...activity?.location, label: "" },
     { ...pickup, label: "Pick up" },
     { ...dropoff, label: "Drop off" },
   ];
+
   const map =
     locationMap === undefined
       ? mappablePoints(meetingPoints).length > 0 && (
@@ -152,6 +159,7 @@ export default function ActivityDetail({
   // advisor set one, beside how long it lasts. The drawers keep the advisor's
   // own date fields; a search result has none.
   const start = activity?.startDateTime;
+
   const starts =
     layout === "modules" && start
       ? formatItineraryDate(hasTime(start) ? start : start.slice(0, 10))

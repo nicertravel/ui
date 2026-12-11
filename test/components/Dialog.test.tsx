@@ -30,6 +30,7 @@ const confirmRemoval = () => {
       title="Remove traveler?"
     />
   );
+
   return { remove, setVisible };
 };
 

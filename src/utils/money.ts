@@ -26,6 +26,7 @@ export const minorUnitsPerMajor = (currency: string): number => {
     currency,
     style: "currency",
   }).resolvedOptions();
+
   return 10 ** (maximumFractionDigits ?? 2);
 };
 
@@ -40,6 +41,7 @@ export function formatMinor(
   hideDecimals?: boolean
 ): string {
   const code = currency || "USD";
+
   return new Intl.NumberFormat("en-US", {
     currency: code,
     ...(hideDecimals ? { maximumFractionDigits: 0 } : {}),

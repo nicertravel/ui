@@ -25,6 +25,7 @@ afterEach(() => {
 function Menu({ options }: { options: Option[] }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(false);
+
   return (
     <>
       <button ref={trigger} type="button">

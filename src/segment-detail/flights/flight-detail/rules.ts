@@ -18,15 +18,19 @@ export const ruleVerdict = (
   if (allowed === false) {
     return "Not permitted";
   }
+
   if (allowed === null) {
     return "Not reported by the airline";
   }
+
   if (range && range.minimumAmountMinor < range.maximumAmountMinor) {
     return `Allowed, fee ${formatMinor(range.minimumAmountMinor, range.currency)}–${formatMinor(range.maximumAmountMinor, range.currency)}`;
   }
+
   if (!fee) {
     return "Allowed; fee not reported";
   }
+
   return fee.amountMinor === 0
     ? "Allowed, no fee"
     : `Allowed, fee ${formatMinor(fee.amountMinor, fee.currency)}`;

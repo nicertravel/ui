@@ -26,6 +26,7 @@ const open = (props: { onShare?: () => void } = {}) => {
       <h2>Casa Lola, Cartagena</h2>
     </DetailDrawer>
   );
+
   return { book, setVisible };
 };
 

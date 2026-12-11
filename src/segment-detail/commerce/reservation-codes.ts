@@ -20,20 +20,25 @@ export const BOOKING_ID_LABEL = "Booking ID";
  */
 export const airlineCodes = (order: Order): ReservationCode[] => {
   const confirmations = order.reservation?.supplierConfirmations ?? [];
+
   if (confirmations.length === 0) {
     return [];
   }
+
   const product = order.currentProductSnapshot ?? order.productSnapshot;
+
   const carriers =
     product.kind === "FLIGHT"
       ? product.slices.flatMap((slice) =>
           slice.legs.map((leg) => leg.marketingCarrier)
         )
       : [];
+
   return confirmations.map(({ marketingCarrierCode, supplierConfirmation }) => {
     const airline =
       carriers.find((carrier) => carrier.code === marketingCarrierCode)?.name ??
       marketingCarrierCode;
+
     return {
       airline,
       code: supplierConfirmation,

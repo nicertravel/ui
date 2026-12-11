@@ -8,6 +8,7 @@ import { getByText, queryAllByText, render } from "../support/render";
 const passport = new File(["%PDF"], "passport.pdf", {
   type: "application/pdf",
 });
+
 const visa = new File(["PNG"], "visa.png", { type: "image/png" });
 
 const picker = () =>

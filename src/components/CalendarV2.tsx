@@ -55,6 +55,7 @@ export const CalendarV2 = ({
   maxDate,
 }: CalendarPropsV2) => {
   const weekdaysMap = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
   const monthsMap = [
     "January",
     "February",
@@ -76,12 +77,14 @@ export const CalendarV2 = ({
 
   const initialDate = useMemo(() => {
     const base = initialViewDate ? dayjs(initialViewDate) : dayjs();
+
     return { year: base.year(), month: base.month() };
   }, []);
 
   const [year, setYear] = useState<number>(initialDate.year);
   const [month, setMonth] = useState<number>(initialDate.month);
   const [variant, setVariant] = useState<"days" | "months" | "years">("days");
+
   const [decadeStart, setDecadeStart] = useState<number>(
     Math.floor(initialDate.year / 10) * 10
   );
@@ -92,8 +95,10 @@ export const CalendarV2 = ({
   useEffect(() => {
     const isFirstTimeFrom =
       !hasInitialized.current && defaultFrom && !prevDefaultFrom.current;
+
     const isFirstTimeTo =
       !hasInitialized.current && defaultTo && !prevDefaultTo.current;
+
     const defaultFromChanged = defaultFrom !== prevDefaultFrom.current;
     const defaultToChanged = defaultTo !== prevDefaultTo.current;
 
@@ -146,8 +151,10 @@ export const CalendarV2 = ({
   useLayoutEffect(() => {
     if (!visible) {
       setTop(null);
+
       return;
     }
+
     if (top === null && panelRef.current) {
       setTop(panelRef.current.offsetTop);
     }
@@ -156,8 +163,10 @@ export const CalendarV2 = ({
     if (!visible) {
       return;
     }
+
     const recentre = () => setTop(null);
     window.addEventListener("resize", recentre);
+
     return () => window.removeEventListener("resize", recentre);
   }, [visible]);
 
@@ -276,9 +285,11 @@ export const CalendarV2 = ({
     if (variant === "days") {
       return dayjs().year(year).month(month).format("MMMM YYYY");
     }
+
     if (variant === "months") {
       return year.toString();
     }
+
     return `${decadeStart}–${decadeStart + 10}`;
   }, [variant, year, month, decadeStart]);
 
@@ -287,9 +298,11 @@ export const CalendarV2 = ({
       if (minDate && date.isBefore(dayjs(minDate), "day")) {
         return true;
       }
+
       if (maxDate && date.isAfter(dayjs(maxDate), "day")) {
         return true;
       }
+
       return false;
     },
     [minDate, maxDate]
@@ -355,16 +368,21 @@ export const CalendarV2 = ({
                 const date = dayjs().year(year).month(month).date(day);
                 const formattedDate = date.format("YYYY-MM-DD");
                 const isToday = dayjs().isSame(date, "day");
+
                 const isFrom =
                   from && formattedDate === dayjs(from).format("YYYY-MM-DD");
+
                 const isTo =
                   to && formattedDate === dayjs(to).format("YYYY-MM-DD");
+
                 const isBetween =
                   from &&
                   to &&
                   date.isAfter(dayjs(from), "day") &&
                   date.isBefore(dayjs(to), "day");
+
                 const isOutOfRange = isDateOutOfRange(date);
+
                 const isDisabled =
                   isOutOfRange ||
                   (double &&

@@ -27,6 +27,7 @@ const placesIn = (
   const box = container.getBoundingClientRect();
   const edge = axis === "x" ? box.left : box.top;
   const at = new Map<string, number>();
+
   for (const item of container.querySelectorAll<HTMLElement>(
     ":scope > [data-flip]"
   )) {
@@ -36,6 +37,7 @@ const placesIn = (
       (axis === "x" ? place.left : place.top) - edge
     );
   }
+
   return at;
 };
 
@@ -59,11 +61,14 @@ export function useFlip(
 ) {
   const order = keys.join("|");
   const shown = useRef(order);
+
   const before = useRef<{
     places: Map<string, number>;
     scroll: number;
   } | null>(null);
+
   const slides = useRef<Animation[]>([]);
+
   // Read in render, before the page changes: the last state it showed.
   if (order !== shown.current && ref.current) {
     before.current = {
@@ -76,15 +81,19 @@ export function useFlip(
     const container = ref.current;
     const last = before.current;
     before.current = null;
+
     if (order === shown.current) {
       return;
     }
+
     // The items it showed first come as they are.
     const hadItems = shown.current !== "";
     shown.current = order;
+
     if (!(container && last) || still()) {
       return;
     }
+
     // A container that snaps follows the item it rested on to its new
     // place: one moved from first to last would carry the whole view to
     // the end. It stays where it was, not snapping while the items slide
@@ -100,17 +109,22 @@ export function useFlip(
           : { behavior: "instant", top: last.scroll }
       );
     }
+
     const from = last.places;
+
     for (const slide of slides.current) {
       slide.cancel();
     }
+
     slides.current = [];
     const to = placesIn(container, axis);
+
     for (const item of container.querySelectorAll<HTMLElement>(
       ":scope > [data-flip]"
     )) {
       const key = item.dataset.flip ?? "";
       const was = from.get(key);
+
       if (was === undefined && enter && hadItems) {
         slides.current.push(
           item.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -120,11 +134,13 @@ export function useFlip(
         );
         continue;
       }
+
       const shift = was === undefined ? 0 : was - (to.get(key) ?? was);
       // A long way (a column moved from first to last): it doesn't fly
       // across the board with everything in it; it fades in where it
       // lands, a little smaller, while the ones it passed slide over.
       const size = axis === "x" ? item.offsetWidth : item.offsetHeight;
+
       if (size > 0 && Math.abs(shift) > size * FAR) {
         slides.current.push(
           item.animate(
@@ -137,6 +153,7 @@ export function useFlip(
         );
         continue;
       }
+
       if (Math.abs(shift) >= 1) {
         const move = axis === "x" ? "translateX" : "translateY";
         slides.current.push(
@@ -147,13 +164,17 @@ export function useFlip(
         );
       }
     }
+
     // A container that snaps to its items would chase them as they slide,
     // undoing it: it snaps again once they are in place.
     const running = slides.current;
+
     if (running.length === 0) {
       container.style.scrollSnapType = "";
+
       return;
     }
+
     container.style.scrollSnapType = "none";
     void Promise.allSettled(running.map((slide) => slide.finished)).then(() => {
       if (slides.current === running) {

@@ -66,6 +66,7 @@ const SPOTLIGHT_MAX_RATIO = 0.6;
 const HIGHLIGHT_CLASS = "tour-highlighted";
 const TARGET_WAIT_MS = 2500;
 const TARGET_RETRY_MS = 100;
+
 /**
  * The bubble stays on the screen, even if that means covering part of a target
  * too big to leave it room. Measured against the window: the kit's default is
@@ -82,11 +83,13 @@ const FLOATING_OPTIONS = {
 };
 
 const TourVisibilityContext = createContext<boolean>(true);
+
 /** The steps passed over for lack of a target: the count doesn't include them. */
 const TourPassedOverContext = createContext<readonly number[]>([]);
 
 /** A scroll that reports no end still lets the step show, after this long. */
 const SCROLL_SETTLE_MS = 700;
+
 /** How clear of the box's edges a target must be to need no scrolling. */
 const SCROLL_MARGIN = 24;
 
@@ -99,36 +102,45 @@ const SCROLL_MARGIN = 24;
 const scrollToMiddle = (element: Element) =>
   new Promise<void>((resolve) => {
     let holder = element.parentElement;
+
     while (holder) {
       const box = holder;
       const { overflowY } = getComputedStyle(box);
+
       if (
         (overflowY === "auto" || overflowY === "scroll") &&
         box.scrollHeight > box.clientHeight
       ) {
         const area = box.getBoundingClientRect();
         const target = element.getBoundingClientRect();
+
         const inView =
           target.top >= area.top + SCROLL_MARGIN &&
           target.bottom <= area.bottom - SCROLL_MARGIN;
+
         const wanted =
           box.scrollTop +
           target.top +
           target.height / 2 -
           (area.top + area.height / 2);
+
         const top = Math.min(
           Math.max(wanted, 0),
           box.scrollHeight - box.clientHeight
         );
+
         if (inView || Math.abs(top - box.scrollTop) < 1) {
           resolve();
+
           return;
         }
+
         const arrived = () => {
           window.clearTimeout(timer);
           box.removeEventListener("scrollend", arrived);
           resolve();
         };
+
         const timer = window.setTimeout(arrived, SCROLL_SETTLE_MS);
         box.addEventListener("scrollend", arrived);
         box.scrollTo({
@@ -138,10 +150,13 @@ const scrollToMiddle = (element: Element) =>
             : "smooth",
           top,
         });
+
         return;
       }
+
       holder = holder.parentElement;
     }
+
     resolve();
   });
 
@@ -158,6 +173,7 @@ function CustomTooltip({
   const visible = useContext(TourVisibilityContext);
   const passedOver = useContext(TourPassedOverContext);
   const passedBefore = passedOver.filter((passed) => passed < index).length;
+
   return (
     <TooltipCard {...tooltipProps} style={{ opacity: visible ? 1 : 0 }}>
       <div className="tooltip-top">
@@ -229,11 +245,13 @@ function PersistentSpotlight({
   useEffect(() => {
     if (!(run && target)) {
       setRect(null);
+
       return;
     }
 
     const update = () => {
       const el = document.querySelector(target);
+
       if (el) {
         if (shape === "compact") {
           // The CONTENT's box, not the element's: a bottom tab is a third
@@ -283,12 +301,15 @@ function PersistentSpotlight({
   // unclamped hole would spill off both ends and leave the tooltip nowhere to
   // sit. Highlighting the top of it reads the same and stays on screen.
   const top = Math.max(rect.top - SPOTLIGHT_PADDING, SPOTLIGHT_MARGIN);
+
   const bottom = Math.min(
     rect.bottom + SPOTLIGHT_PADDING,
     top + window.innerHeight * SPOTLIGHT_MAX_RATIO,
     window.innerHeight - SPOTLIGHT_MARGIN
   );
+
   const left = Math.max(rect.left - SPOTLIGHT_PADDING, SPOTLIGHT_MARGIN);
+
   const right = Math.min(
     rect.right + SPOTLIGHT_PADDING,
     window.innerWidth - SPOTLIGHT_MARGIN
@@ -311,6 +332,7 @@ function PersistentSpotlight({
         className={clickable ? "clickable" : undefined}
         onClick={() => {
           const element = target ? document.querySelector(target) : null;
+
           if (clickable && element instanceof HTMLElement) {
             element.click();
           }
@@ -352,6 +374,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
   useEffect(() => {
     if (!run) {
       setResolvedSteps([]);
+
       return;
     }
 
@@ -378,10 +401,12 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
       if (cancelled) {
         return;
       }
+
       const visibleSteps = stepsRef.current.filter((step) => {
         if (typeof step.target !== "string") {
           return false;
         }
+
         if (step.bringsOwnTarget) {
           return true;
         }
@@ -393,6 +418,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
 
         return Boolean(element && element.getClientRects().length > 0);
       });
+
       // A `oneOf` group is ordered by preference, and its preferred member is
       // often the one that arrives last (the globe exists only once the photos
       // load, while its fallback — the section around it — is there from the
@@ -417,6 +443,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
         // Nothing to spotlight ever appeared — close instead of idling as
         // an invisible "running" tour that blocks the next replay.
         setRun(false);
+
         return;
       }
 
@@ -441,6 +468,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
 
         return;
       }
+
       attempts++;
       window.setTimeout(evaluate, RETRY_MS);
     };
@@ -464,11 +492,14 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
   useEffect(() => {
     if (!(run && resolvedSteps.length > 0)) {
       preparedFirst.current = false;
+
       return;
     }
+
     if (preparedFirst.current) {
       return;
     }
+
     preparedFirst.current = true;
     resolvedSteps[0].onBeforeStep?.();
   }, [run, resolvedSteps]);
@@ -479,19 +510,23 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
       setVisible(false);
       setStepIndex(0);
       setPassedOver([]);
+
       return;
     }
 
     setVisible(false);
+
     const frame = requestAnimationFrame(() => {
       requestAnimationFrame(() => setVisible(true));
     });
+
     return () => cancelAnimationFrame(frame);
   }, [run]);
 
   // Toggle the `tour-highlighted` class on steps that opted in
   useEffect(() => {
     const step = resolvedSteps[stepIndex];
+
     if (!(run && step?.highlight && typeof step.target === "string")) {
       return;
     }
@@ -513,14 +548,17 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
 
   const showStep = (nextIndex: number, direction: 1 | -1) => {
     const step = resolvedSteps[nextIndex];
+
     // Ran off an end looking for a step with something to point at.
     if (!step) {
       inTransition.current = false;
+
       if (direction === 1) {
         closeTour();
       } else {
         setVisible(true);
       }
+
       return;
     }
 
@@ -532,14 +570,17 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
     setVisible(false);
 
     const startedAt = Date.now();
+
     const settle = () => {
       if (!running.current) {
         return;
       }
+
       const element =
         typeof step.target === "string"
           ? document.querySelector(step.target)
           : null;
+
       // A page the step just opened may still be loading its target; one
       // that never comes would stall Joyride, so the tour moves past it.
       if (step.bringsOwnTarget && !element?.getClientRects().length) {
@@ -551,12 +592,15 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
           );
           showStep(nextIndex + direction, direction);
         }
+
         return;
       }
+
       const arrive = () => {
         if (!running.current) {
           return;
         }
+
         setStepIndex(nextIndex);
 
         requestAnimationFrame(() => {
@@ -566,6 +610,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
           });
         });
       };
+
       if (step.scrollToTarget && element) {
         void scrollToMiddle(element).then(arrive);
       } else {
@@ -582,6 +627,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
 
     if (nextIndex >= resolvedSteps.length) {
       closeTour();
+
       return;
     }
 
@@ -592,6 +638,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
     if (inTransition.current) {
       return;
     }
+
     inTransition.current = true;
 
     showStep(nextIndex, direction);
@@ -603,22 +650,25 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
   // that closes its menu at once left the bubble fading toward the corner.
   useEffect(() => {
     const step = resolvedSteps[stepIndex];
-    if (
-      !(
-        run &&
-        visible &&
-        step?.advanceOnTargetClick &&
-        typeof step.target === "string"
-      )
-    ) {
+
+    if (!(
+      run &&
+      visible &&
+      step?.advanceOnTargetClick &&
+      typeof step.target === "string"
+    )) {
       return;
     }
+
     const target = step.target;
+
     const onClick = (event: MouseEvent) => {
       const clicked = (event.target as Element | null)?.closest?.(target);
+
       if (!(clicked instanceof HTMLElement)) {
         return;
       }
+
       event.preventDefault();
       event.stopPropagation();
       setVisible(false);
@@ -627,7 +677,9 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
         move(stepIndex, 1);
       }, FADE_MS);
     };
+
     document.addEventListener("click", onClick, true);
+
     return () => document.removeEventListener("click", onClick, true);
   });
 
@@ -639,6 +691,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
 
     if (finishedStatuses.includes(status) || isClosed) {
       closeTour();
+
       return;
     }
 
@@ -654,6 +707,7 @@ export default function Tour({ steps, run, setRun, onClose }: TourProps) {
     run && resolvedSteps.length > 0
       ? ((resolvedSteps[stepIndex]?.target as string | null) ?? null)
       : null;
+
   const currentShape =
     run && resolvedSteps.length > 0
       ? resolvedSteps[stepIndex]?.spotlight

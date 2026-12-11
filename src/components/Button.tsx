@@ -29,7 +29,9 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {dropdown && <Icon name="misc-chevron-down" size={8} />}
       </>
     );
+
     let status: ReactNode = null;
+
     if (state === "loading") {
       status = <Spinner />;
     } else if (state === "success") {

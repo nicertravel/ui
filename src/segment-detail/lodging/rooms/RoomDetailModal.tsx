@@ -213,6 +213,7 @@ function ImageSliderLocal({ images }: { images: string[] }) {
 
   const prev = () =>
     setActiveImage((i) => (i === 0 ? images.length - 1 : i - 1));
+
   const next = () =>
     setActiveImage((i) => (i === images.length - 1 ? 0 : i + 1));
 
@@ -294,18 +295,23 @@ const descriptionParagraphs = (description: string): string[] => {
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&");
+
   const blocks = text
     .split(/\n+/)
     .map((block) => block.replace(/\s+/g, " ").trim())
     .filter(Boolean);
+
   if (blocks.length !== 1) {
     return blocks;
   }
+
   const sentences = blocks[0]?.split(/(?<=[.!?])\s+(?=[A-Z0-9])/) ?? [];
   const paragraphs: string[] = [];
+
   for (let i = 0; i < sentences.length; i += SENTENCES_PER_PARAGRAPH) {
     paragraphs.push(sentences.slice(i, i + SENTENCES_PER_PARAGRAPH).join(" "));
   }
+
   return paragraphs;
 };
 
@@ -326,11 +332,13 @@ function FallbackView({
       product?.policies?.cancellation?.description,
     ]
   );
+
   const additionalDetails = Object.entries(
     room?.additionalDetails ?? {}
   ).filter(
     ([, value]) => value !== null && value !== undefined && value !== ""
   );
+
   const detailLabels: Record<string, string> = {
     availabilityRemaining: "Rooms remaining",
     childAgeRestrictions: "Child age restrictions",
@@ -341,10 +349,12 @@ function FallbackView({
     paymentPolicy: "Payment policy",
     restrictions: "Restrictions",
   };
+
   const displayDetail = (value: unknown): string => {
     if (typeof value === "boolean") {
       return value ? "Yes" : "No";
     }
+
     return Array.isArray(value) ? value.join(", ") : String(value);
   };
 
@@ -473,6 +483,7 @@ function ContactInfo({ hotelData }: { hotelData: Hotel | null }) {
     hotelData?.contact?.phone ||
     hotelData?.contact?.fax ||
     hotelData?.contact?.website;
+
   if (!hasContact) {
     return null;
   }

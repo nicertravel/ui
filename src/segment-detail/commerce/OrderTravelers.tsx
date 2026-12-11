@@ -78,21 +78,26 @@ export default function OrderTravelers({
   if (order.participants.length === 0) {
     return null;
   }
+
   const mixedRoles =
     new Set(order.participants.map((participant) => participant.role)).size > 1;
+
   const ticketsPending = ticketsOnTheWay(order);
 
   return (
     <Styles>
       {order.participants.map((participant) => {
         const tickets = ticketsFor(order, participant.participantId);
+
         const contact = [
           participant.email ?? participant.emailMasked,
           participant.phone ?? participant.phoneMasked,
         ]
           .filter(Boolean)
           .join(" · ");
+
         const userId = travelerUserId?.(participant.displayName);
+
         const openProfile =
           userId && onOpenTraveler ? () => onOpenTraveler(userId) : undefined;
 
