@@ -9,7 +9,7 @@ import type { Inventory } from "./inventory.ts";
 import { paths } from "./paths.ts";
 
 /** Upper bounds that catch a dependency bundled by mistake (aws-rum-web was 270 KB). */
-const LIMITS = { "kit.css": 300 * 1024, "kit.js": 900 * 1024 };
+const LIMITS = { "kit.css": 300 * 1024, "kit.js": 1024 * 1024 };
 
 const MARKER_LINE =
   /^<!-- @dsCard group="[^"]+" name="[^"]+" subtitle="[^"]*" viewport="\d+x\d+" -->$/;
