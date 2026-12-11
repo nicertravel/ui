@@ -7,6 +7,81 @@ export interface Exclusion {
 /** Exported components without a card. */
 export const componentExclusions: Exclusion[] = [
   {
+    name: "ActivityDetail",
+    reason:
+      "Part of the trip segment detail; it needs a full itinerary segment from the API, which ItinerarySegmentDetail composes.",
+  },
+  {
+    name: "AirlineLogo",
+    reason:
+      "Part of the trip segment detail: a carrier logo loaded from the network by code, with nothing to design on its own.",
+  },
+  {
+    name: "CarPlate",
+    reason:
+      "Part of the trip segment detail's car rental view, shown inside ItinerarySegmentDetail only.",
+  },
+  {
+    name: "ClippedText",
+    reason:
+      "Part of the trip segment detail: a text clamp used inside its descriptions, not a component for screens.",
+  },
+  {
+    name: "CopyCode",
+    reason:
+      "Part of the trip segment detail: the copy button next to a confirmation code, only shown inside it.",
+  },
+  {
+    name: "FlightRouteLayer",
+    reason:
+      "A map layer: it draws inside NicerMap, whose map library is left out of kit.js.",
+  },
+  {
+    name: "GalleryViewer",
+    reason:
+      "Part of the trip segment detail's photo gallery, whose slider library is left out of kit.js.",
+  },
+  {
+    name: "ItineraryAppointment",
+    reason:
+      "Part of the trip segment detail; it needs a full itinerary segment from the API.",
+  },
+  {
+    name: "ItinerarySegmentDetail",
+    reason:
+      "The trip segment detail: it renders a full itinerary segment from the API and its map and gallery libraries are left out of kit.js, so a card would show an empty frame.",
+  },
+  {
+    name: "Markdown",
+    reason:
+      "It renders Markdown with a library left out of kit.js; in a mock it shows the text as is.",
+  },
+  {
+    name: "NicerMap",
+    reason:
+      "The map: mapbox-gl is left out of kit.js to keep it small, so a card would be blank.",
+  },
+  {
+    name: "PhotoBadge",
+    reason:
+      "Part of the trip segment detail's photo header, shown inside it only.",
+  },
+  {
+    name: "PhotoBanner",
+    reason:
+      "Part of the trip segment detail's photo header, whose slider library is left out of kit.js.",
+  },
+  {
+    name: "PriceSnapshotLines",
+    reason:
+      "Part of the trip segment detail's booking details; it needs a price snapshot from the API.",
+  },
+  {
+    name: "SegmentBookingDetails",
+    reason:
+      "Part of the trip segment detail; it needs a booking and its price snapshot from the API.",
+  },
+  {
     name: "Calendar",
     reason:
       "Legacy: no front-end imports it, and it renders without its .days layout; new work uses CalendarV2.",
