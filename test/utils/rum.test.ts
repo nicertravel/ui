@@ -171,6 +171,7 @@ it("starts the app's monitor under its own alias, with the errors that matter", 
   expect(rum.config.mock.lastCall?.[0]).toMatchObject({
     alias: "nicer-booking",
     releaseId: "release-1",
+    dispatchInterval: 10_000,
     signing: false,
   });
 
@@ -182,7 +183,7 @@ it("starts the app's monitor under its own alias, with the errors that matter", 
   expect(telemetry("performance")).toBe("performance");
 });
 
-it("traces every request but sends the trace header to the Nicer API only", async () => {
+it("traces every request, records only the failed ones and sends the trace header to the Nicer API only", async () => {
   const { initRum } = await freshRum();
 
   initRum("booking", "monitor-id", "release-1");
@@ -193,7 +194,7 @@ it("traces every request but sends the trace header to the Nicer API only", asyn
     urlsToInclude?: RegExp[];
   };
 
-  expect(http.recordAllRequests).toBe(true);
+  expect(http.recordAllRequests).toBe(false);
   expect(http.urlsToInclude).toBeUndefined();
 
   const traced = (url: string) =>

@@ -9,8 +9,52 @@ interface Props {
   apiUrl: string;
   /** This deployment protects config reads with Cognito. Guests skip the gate. */
   getToken?: () => Promise<string | null | void>;
+  /**
+   * Calls `onSignIn` whenever someone signs in and returns an unsubscribe, so
+   * the gate reads the flag at sign-in as well as at load. The host owns the
+   * auth library: `(onSignIn) => Hub.listen("auth", ...)` with Amplify.
+   */
+  subscribeToSignIn?: (onSignIn: () => void) => () => void;
   children: ReactNode;
 }
+
+/**
+ * The flag, or undefined when it cannot be read: no session, an error answer,
+ * a network failure. Undefined leaves the screen as it is (fail open).
+ */
+const readFlag = async (
+  apiUrl: string,
+  getToken: Props["getToken"]
+): Promise<boolean | undefined> => {
+  try {
+    const token = await getToken?.();
+
+    if (getToken && !token) {
+      return undefined;
+    }
+
+    const response = await fetch(
+      `${apiUrl.replace(/\/+$/, "")}/config/AppVersion/web`,
+      token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
+    );
+
+    if (!response.ok) {
+      return undefined;
+    }
+
+    const data: unknown = await response.json();
+
+    return typeof data === "object" &&
+      data !== null &&
+      "isUnderMaintenance" in data &&
+      typeof data.isUnderMaintenance === "boolean"
+      ? data.isUnderMaintenance
+      : false;
+  } catch {
+    /* Fail open — never block the app on a config read. */
+    return undefined;
+  }
+};
 
 /**
  * The web twin of the native app's version gate: a kill switch for deploys.
@@ -20,14 +64,28 @@ interface Props {
  * `isUnderMaintenance` flag is on. Ops flips the flag with the admin
  * `POST /config/AppVersion` (versionCode "web"); no frontend deploy involved.
  *
+ * Reads the flag when the app loads and when someone signs in, not on a
+ * timer: every read is an API call and a RUM event in every open tab. Only
+ * while the curtain is down does it poll, so it lifts on its own once ops
+ * turns the flag off.
+ *
  * Fails OPEN, like the native gate: a network error, a missing row or an
  * unexpected payload renders the app normally. Being unable to read the flag
- * must never take the product down. While mounted it keeps polling, so
- * browsers left open drop into (and come back out of) maintenance on their
- * own.
+ * must never take the product down.
  */
-export default function MaintenanceGate({ apiUrl, children, getToken }: Props) {
+export default function MaintenanceGate({
+  apiUrl,
+  children,
+  getToken,
+  subscribeToSignIn,
+}: Props) {
   const [underMaintenance, setUnderMaintenance] = useState(false);
+  const [signIns, setSignIns] = useState(0);
+
+  useEffect(
+    () => subscribeToSignIn?.(() => setSignIns((count) => count + 1)),
+    [subscribeToSignIn]
+  );
 
   useEffect(() => {
     if (!apiUrl) {
@@ -36,49 +94,38 @@ export default function MaintenanceGate({ apiUrl, children, getToken }: Props) {
 
     let cancelled = false;
 
-    const check = async () => {
-      try {
-        const token = await getToken?.();
+    void readFlag(apiUrl, getToken).then((flag) => {
+      if (!cancelled && flag !== undefined) {
+        setUnderMaintenance(flag);
+      }
+    });
 
-        if (getToken && !token) {
-          return;
-        }
+    return () => {
+      cancelled = true;
+    };
+  }, [apiUrl, getToken, signIns]);
 
-        const response = await fetch(
-          `${apiUrl.replace(/\/+$/, "")}/config/AppVersion/web`,
-          token ? { headers: { Authorization: `Bearer ${token}` } } : undefined
-        );
+  // Polls only behind the curtain, to lift it when the flag goes off.
+  useEffect(() => {
+    if (!apiUrl || !underMaintenance) {
+      return;
+    }
 
-        if (!response.ok) {
-          return;
-        }
+    let cancelled = false;
 
-        const data: unknown = await response.json();
-
-        const flag =
-          typeof data === "object" &&
-          data !== null &&
-          "isUnderMaintenance" in data &&
-          typeof data.isUnderMaintenance === "boolean"
-            ? data.isUnderMaintenance
-            : false;
-
-        if (!cancelled) {
+    const timer = setInterval(() => {
+      void readFlag(apiUrl, getToken).then((flag) => {
+        if (!cancelled && flag !== undefined) {
           setUnderMaintenance(flag);
         }
-      } catch {
-        /* Fail open — never block the app on a config read. */
-      }
-    };
-
-    void check();
-    const timer = setInterval(() => void check(), POLL_MS);
+      });
+    }, POLL_MS);
 
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [apiUrl, getToken]);
+  }, [apiUrl, getToken, underMaintenance]);
 
   if (!underMaintenance) {
     return <>{children}</>;
