@@ -30,6 +30,16 @@ const RUM_REGION = "us-east-1";
 const RUM_ENDPOINT = "https://dataplane.rum.us-east-1.amazonaws.com";
 const FULL_SAMPLE_RATE = 1;
 
+/**
+ * How often queued events go to RUM: one `PutRumEvents` call per tick, and
+ * only when something is queued. The client's 5 s default showed a call every
+ * few seconds of activity. It cannot go much higher: each tick sends one batch
+ * (20 events in the portal, to fit the 60 KB keepalive limit when leaving), so
+ * 10 s still moves 120 events a minute. The client also flushes on
+ * `visibilitychange` to hidden and on `pagehide`.
+ */
+const DISPATCH_INTERVAL_MS = 10_000;
+
 type SessionAttributes = Record<string, string | number | boolean | undefined>;
 
 let client: AwsRum | undefined;
@@ -167,6 +177,7 @@ export const initRum = (
     // only for this alias, so there is no Cognito identity pool to sign with.
     alias: `nicer-${app}`,
     allowCookies: true,
+    dispatchInterval: DISPATCH_INTERVAL_MS,
     disableAutoPageView: sensitiveSurface,
     recordResourceUrl: !sensitiveSurface,
     ...(app === "portal"
@@ -195,7 +206,11 @@ export const initRum = (
             "http",
             {
               addXRayTraceIdHeader: API_URL_PATTERNS,
-              recordAllRequests: true,
+              // Failed requests only: HttpErrorCount and the error alarms
+              // need nothing else, and every request already leaves an X-Ray
+              // trace with its status and latency. Recording each success too
+              // doubled the events for no dashboard that reads them.
+              recordAllRequests: false,
               ...(app === "portal" ? { urlsToInclude: API_URL_PATTERNS } : {}),
             },
           ],

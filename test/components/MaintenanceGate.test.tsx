@@ -85,6 +85,41 @@ describe("MaintenanceGate", () => {
     expect(shows("The app")).toBe(true);
   });
 
+  it("reads the flag again when someone signs in", async () => {
+    const session: { token?: string } = {};
+    const getToken = () => Promise.resolve(session.token);
+    let signIn = () => {};
+
+    const subscribeToSignIn = (onSignIn: () => void) => {
+      signIn = onSignIn;
+
+      return () => {};
+    };
+
+    fetchMock.mockResolvedValue(answer(200, { isUnderMaintenance: false }));
+
+    await act(async () => {
+      root.render(
+        <MaintenanceGate
+          apiUrl={API}
+          getToken={getToken}
+          subscribeToSignIn={subscribeToSignIn}
+        >
+          <p>The app</p>
+        </MaintenanceGate>
+      );
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    session.token = "id-token";
+    await act(async () => {
+      signIn();
+    });
+
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+  });
+
   it.each([
     ["the API refuses the read", () => Promise.resolve(answer(401))],
     ["the network fails", () => Promise.reject(new Error("offline"))],
